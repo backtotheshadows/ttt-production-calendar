@@ -1,13 +1,12 @@
-// Firebase web settings for the calendar.
-// Firebase console > Project settings > General > Your apps > Web app > "SDK setup and configuration" > Config.
+// Firebase web settings for the calendar (Firebase console > Project settings > Your apps).
 // These values are not secret: access is controlled by sign-in and by firestore.rules.
 window.TTT_CONFIG = {
   firebase: {
-    apiKey: "PASTE_API_KEY",
-    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-    projectId: "PASTE_PROJECT_ID",
-    storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "PASTE_SENDER_ID",
-    appId: "PASTE_APP_ID"
+    apiKey: "AIzaSyB7MI1fZnHZ7w5zGz6YWUsgtJ5CfvGWCvo",
+    authDomain: "ttt-calendar-3a68b.firebaseapp.com",
+    projectId: "ttt-calendar-3a68b",
+    storageBucket: "ttt-calendar-3a68b.firebasestorage.app",
+    messagingSenderId: "520005185182",
+    appId: "1:520005185182:web:f125db3a95266069a3158f"
   }
 };

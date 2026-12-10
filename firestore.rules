@@ -4,7 +4,7 @@ service cloud.firestore {
     // Only these two people can read or change the calendar. Use lowercase emails.
     function isTeam() {
       return request.auth != null
-        && request.auth.token.email.lower() in ['owner@example.com', 'assistant@example.com'];
+        && request.auth.token.email.lower() in ['brent_adams@twothreetwo.com', 'cassandra_victor@twothreetwo.com'];
     }
     match /projects/{id} { allow read, write: if isTeam(); }
     match /board/{id}    { allow read, write: if isTeam(); }
