@@ -1,0 +1,9 @@
+{
+  "name": "ttt-production-calendar",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/fb.js --bundle --format=esm --minify --target=es2020 --outfile=public/fb.js",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules"
+  },
+  "devDependencies": { "esbuild": "^0.28.2", "firebase": "13.5.0" }
+}
