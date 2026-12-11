@@ -393,7 +393,7 @@ tbody tr:hover{background:var(--cell)}
     <label>Hours <input id="fHrs" type="number" min="4" step="4" required></label><small>4 hours per circle</small>
   </div>
   <span class="pe-sec">Dates</span>
-  <div class="drow"><i class="lk sd"></i><b>Start</b><input id="fSd" type="date" aria-label="Start date"><select id="fSdAt" aria-label="Start time"><option value="am">Morning</option><option value="eod">End of day</option><option value="mid">Midday</option></select><input id="fSdN" placeholder="Note" aria-label="Start note"><button type="button" class="rmx" id="fSdX" title="Clear start date" aria-label="Clear start date">×</button></div>
+  <div class="drow"><i class="lk sd"></i><b>Start</b><input id="fSd" type="date" aria-label="Start date"><select id="fSdAt" aria-label="Start time"><option value="eod">End of day</option><option value="mid">Midday</option></select><input id="fSdN" placeholder="Note" aria-label="Start note"><button type="button" class="rmx" id="fSdX" title="Clear start date" aria-label="Clear start date">×</button></div>
   <div id="msRows"></div>
   <button type="button" class="addms" id="fMsAdd">+ Add milestone</button>
   <div class="drow"><i class="lk dl"></i><b>Deadline</b><input id="fDl" type="date" required aria-label="Deadline"><select id="fDlAt" aria-label="Deadline time"><option value="eod">End of day</option><option value="mid">Midday</option><option value="am">Morning</option></select><input id="fDlN" placeholder="Note" aria-label="Deadline note"><span></span></div>
@@ -514,7 +514,7 @@ function renderCal(occ){
   const days=[];for(let d=to;d>=from;d=add(d,-1))days.push(d);
   const rows=days.map(d=>{
     const dw=pd(d).getDay(),lines=[];
-    for(const p of Object.values(P)){if(p.sd===d)lines.push([p,'sd',p.sdAt||'am']);if((p.ms||[]).includes(d))lines.push([p,'ms',(p.msAt||{})[d]||'eod']);if(p.dl===d)lines.push([p,'dl',p.dlAt||'eod'])}
+    for(const p of Object.values(P)){if(p.sd===d)lines.push([p,'sd',p.sdAt||'eod']);if((p.ms||[]).includes(d))lines.push([p,'ms',(p.msAt||{})[d]||'eod']);if(p.dl===d)lines.push([p,'dl',p.dlAt||'eod'])}
     const cells=S.map(([s,n])=>X[s+'|'+d]?`<div class="st off" data-s="${s}" data-d="${d}" title="${esc(n||'Stream')} unavailable. Click to make available again."></div>`:
       `<div class="st${s==='ovr'?' ovr':''}" data-s="${s}" data-d="${d}">${[1,0].map(k=>{const o=occ[d+'|'+s+'|'+k];return `<div class="sl" data-s="${s}" data-d="${d}" data-k="${k}" tabindex="${sel&&!o?0:-1}" aria-label="${esc(n||'Extra stream')} ${lab(d)} ${k?'afternoon':'morning'}">${o?dotHtml(P[o.p],o.i):''}</div>`}).join('')}</div>`).join('');
     const cnt={eod:0,mid:0,am:0},fg={eod:[],mid:[],am:[]};
@@ -552,7 +552,7 @@ function grp(p,occ){
     fit=late?`<span class="fit bad">Past the deadline</span>`:!n?'':
       n<=f.me?'':n<=f.me+f.fl?`<span class="fit warn">Needs freelancers</span>`:
       n<=f.me+f.fl+f.ovr?`<span class="fit warn">Needs freelancers and overflow</span>`:`<span class="fit bad">Won't fit before the deadline</span>`}
-  const st0=p.sd?`Start ${lab(p.sd)}${p.sdAt&&p.sdAt!=='am'?', '+AT[p.sdAt]:''}${p.sdNote?` (${esc(p.sdNote)})`:''}`:'';
+  const st0=p.sd?`Start ${lab(p.sd)}${p.sdAt&&p.sdAt!=='eod'?', '+AT[p.sdAt]:''}${p.sdNote?` (${esc(p.sdNote)})`:''}`:'';
   const due=`${open?'Due':'Was due'} ${lab(p.dl)}${p.dlAt&&p.dlAt!=='eod'?', '+AT[p.dlAt]:''}${p.dlNote?` (${esc(p.dlNote)})`:''}`;
   const sel=`<select class="pst${s==='client'?' cl':''}" data-pst="${esc(p.id)}" aria-label="Status of ${esc(p.name)}">${ST.map(([v,l])=>`<option value="${v}"${v===s?' selected':''}>${l}</option>`).join('')}</select>`;
   const ms=(p.ms||[]).map(d=>lab(d)+((p.msAt||{})[d]&&p.msAt[d]!=='eod'?', '+AT[p.msAt[d]]:'')+((p.msNote||{})[d]?` (${esc(p.msNote[d])})`:'')),est='',x0=open?`<span class="est" title="Revise the estimate"><button type="button" data-est="-1" data-id="${esc(p.id)}" aria-label="Remove a circle from ${esc(p.name)}"${idx.length?'':' disabled'}>−</button><i></i><button type="button" data-est="1" data-id="${esc(p.id)}" aria-label="Add a circle to ${esc(p.name)}">+</button></span>`:'';
@@ -657,11 +657,11 @@ function readMs(){return [...$('msRows').children].map(r=>({d:r.querySelector('.
 function msRowsRender(){$('msRows').innerHTML=msList.map((m,i)=>`<div class="drow"><i class="lk ms"></i><b>Milestone</b><input class="mD" type="date" value="${esc(m.d)}" aria-label="Milestone date"><select class="mA" aria-label="Milestone time">${ATO(m.at||'eod')}</select><input class="mN" value="${esc(m.n||'')}" placeholder="Note" aria-label="Milestone note"><button type="button" class="rmx" data-rmms="${i}" title="Remove this milestone" aria-label="Remove this milestone">×</button></div>`).join('')}
 $('msRows').onclick=e=>{const b=e.target.closest('[data-rmms]');if(b){msList=readMs();msList.splice(+b.dataset.rmms,1);msRowsRender()}};
 $('fMsAdd').onclick=()=>{msList=readMs();msList.push({d:'',at:'eod',n:''});msRowsRender();const L=$('msRows').querySelectorAll('.mD');L[L.length-1].focus()};
-$('fSdX').onclick=()=>{$('fSd').value='';$('fSdN').value='';$('fSdAt').value='am'};
+$('fSdX').onclick=()=>{$('fSd').value='';$('fSdN').value='';$('fSdAt').value='eod'};
 function openProject(id){
   editId=id;const p=id?P[id]:{name:'',ini:'',col:'b9adf9',dl:add(today,7),ms:[],status:'upcoming',c:[{},{},{},{}]};
   $('pdT').textContent=id?'Edit project':'New project';$('fName').value=p.name;$('fIni').value=p.ini;$('fHrs').value=p.c.length*4;$('fSt').value=stOf(p);
-  $('fSd').value=p.sd||'';$('fSdAt').value=p.sdAt||'am';$('fSdN').value=p.sdNote||'';
+  $('fSd').value=p.sd||'';$('fSdAt').value=p.sdAt||'eod';$('fSdN').value=p.sdNote||'';
   $('fDl').value=p.dl;$('fDlAt').value=p.dlAt||'eod';$('fDlN').value=p.dlNote||'';$('fNote').value=p.note||'';
   msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',n:(p.msNote||{})[d]||''}));msRowsRender();
   const r=document.querySelector(`#pal input[value="${hex(p.col)}"]`)||document.querySelector('#pal input');r.checked=true;palv();setPeCol();$('colD').open=false;
@@ -674,7 +674,7 @@ function setZoom(z){Z=Math.round(Math.min(1.6,Math.max(.6,z))*10)/10;try{localSt
   document.documentElement.style.zoom=Z===1?'':Z;$('zVal').textContent=Math.round(Z*100)+'%';const t=viewOf();render();if(t.d){const r=$('cal').querySelector(`.row[data-d="${t.d}"]`);if(r)$('board').scrollTop=r.offsetTop+t.o*r.offsetHeight}}
 $('zIn').onclick=()=>setZoom(Z+.1);$('zOut').onclick=()=>setZoom(Z-.1);$('zVal').onclick=()=>setZoom(1);
 let fd=null;
-function rowAt(x,y){const el=document.elementFromPoint(x,y);const r=el&&el.closest('.row');if(!r)return null;const b=r.getBoundingClientRect(),f=(y-b.top)/b.height;return{r,d:r.dataset.d,at:fd&&fd.kind==='ms'?(f<.5?'eod':'mid'):f<.34?'eod':f>.66?'am':'mid'}}
+function rowAt(x,y){const el=document.elementFromPoint(x,y);const r=el&&el.closest('.row');if(!r)return null;const b=r.getBoundingClientRect(),f=(y-b.top)/b.height;return{r,d:r.dataset.d,at:fd&&(fd.kind==='ms'||fd.kind==='sd')?(f<.5?'eod':'mid'):f<.34?'eod':f>.66?'am':'mid'}}
 document.addEventListener('pointerdown',e=>{const f=e.target.closest('.flag');if(!f||e.button!==0)return;const p=P[f.dataset.hp];if(!p)return;e.preventDefault();fd={p,kind:f.dataset.kind,from:f.dataset.from,x:e.clientX,y:e.clientY,moved:false,hit:null}});
 document.addEventListener('pointermove',e=>{if(!fd)return;if(!fd.moved&&Math.abs(e.clientY-fd.y)+Math.abs(e.clientX-fd.x)<5)return;fd.moved=true;document.body.classList.add('dragging');
   const bd=$('board'),bb=bd.getBoundingClientRect();if(e.clientY<bb.top+40)bd.scrollTop-=12;else if(e.clientY>bb.bottom-60)bd.scrollTop+=12;
@@ -684,7 +684,7 @@ document.addEventListener('pointermove',e=>{if(!fd)return;if(!fd.moved&&Math.abs
 document.addEventListener('pointerup',()=>{if(!fd)return;const f=fd;fd=null;document.body.classList.remove('dragging');$('ghost').style.display='none';if(!f.moved){openFlagNote(f.p.id,f.kind,f.from);return}if(!f.hit)return;
   const p=f.p,{d,at}=f.hit;push('p',p.id);
   if(f.kind==='dl'){if(p.dl===d&&(p.dlAt||'eod')===at){undo.pop();return}p.dl=d;p.dlAt=at}
-  else if(f.kind==='sd'){if(p.sd===d&&(p.sdAt||'am')===at){undo.pop();return}p.sd=d;p.sdAt=at}
+  else if(f.kind==='sd'){if(p.sd===d&&(p.sdAt||'eod')===at){undo.pop();return}p.sd=d;p.sdAt=at}
   else{const ms=(p.ms||[]).filter(x=>x!==f.from&&x!==d),mat={...(p.msAt||{})};delete mat[f.from];ms.push(d);ms.sort();mat[d]=at;p.ms=ms;p.msAt=mat;
     const mn={...(p.msNote||{})};if(f.from!==d&&mn[f.from]!=null){mn[d]=mn[f.from];delete mn[f.from]}p.msNote=mn}
   saveP(p);render()});
