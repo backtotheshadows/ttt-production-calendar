@@ -50,8 +50,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jump input{width:160px}
 .colhead .btn{height:28px;font-size:12px;flex:none}
 .colhead #undo{display:none}
-.boardCard{flex:1;min-height:0;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 6px 12px 12px;display:flex;overflow:hidden}
-.board{overflow-y:auto;overflow-x:hidden;position:relative;padding-right:6px;scrollbar-width:thin}
+.boardCard{flex:1;min-height:0;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px;display:flex;overflow:hidden}
+.board{overflow-y:auto;overflow-x:hidden;position:relative;padding-right:0;scrollbar-width:none}
+.board::-webkit-scrollbar,#notesPane::-webkit-scrollbar{display:none}
+#notesPane{scrollbar-width:none}
 .cal,.ncal{display:grid;gap:var(--g);padding-top:10px}
 .row,.hd{display:grid;grid-template-columns:var(--dw) repeat(6,var(--sw)) var(--fw);gap:var(--g);position:relative;height:var(--rh)}
 .hd{height:auto}
@@ -436,6 +438,10 @@ function dotHtml(p,i){const c=p.c[i],late=isLate(p,c),stale=!!(c.at&&!c.done&&c.
 function noteHtml(n,i,tag='div'){const nc=NOTE_COLS.find(x=>x[0]===n.c)||NOTE_COLS[0];return `<${tag}${tag=='button'?' type="button"':''} class="note" data-ni="${i}" style="--c:#${nc[2]}" title="${esc(n.t)}">${esc(n.t)}</${tag}>`}
 function nl(k){const v=N[k];return !v?[]:Array.isArray(v)?v:[v]}
 function rc(d){const dw=pd(d).getDay();return `${dw%6===0?' we':''}${dw===1?' mon':''}${dw===0?' sun':''}${d===today?' today':''}${d<today?' past':''}`}
+// Flags sit beside their line; where two would overlap, the lower one is nudged down just enough to clear it.
+function layoutFlags(){const fs=[...$('cal').querySelectorAll('.flag')];fs.forEach(f=>{f.style.transform=''});
+  const m=fs.map(f=>{const b=f.getBoundingClientRect();return{f,t:b.top,h:b.height}}).sort((a,b)=>a.t-b.t);
+  let bot=-1e9;for(const x of m){const sh=Math.max(0,Math.ceil(bot+2-x.t));if(sh)x.f.style.transform=`translateY(${sh}px)`;bot=x.t+sh+x.h}}
 function renderCal(occ){
   const days=[];for(let d=to;d>=from;d=add(d,-1))days.push(d);
   const rows=days.map(d=>{
@@ -452,7 +458,7 @@ function renderCal(occ){
   const hd=`<div class="hd"><div></div>${S.map(([s,n],i)=>{const ed=s!=='me'&&s!=='ovr';return `<div class="st-h${ed?' ed':''}${!n?' blank':''}${i===S.length-1?' last':''}" data-sn="${s}"${ed?' tabindex="0" title="Click to rename"':''}>${esc(n)}</div>`}).join('')}<div class="gap"><button type="button" class="btn offb${offMode?' on':''}" id="offm" aria-pressed="${offMode}">${offMode?'Done marking':'Mark days off'}</button></div></div>`;
   const nrows=days.map(d=>`<div class="nrow${rc(d)}" data-d="${d}">${NC.map(([c])=>{const L=nl(d+'|'+c);return `<div class="nt" data-n="${d}|${c}" tabindex="0" aria-label="Notes for ${c} on ${lab(d)}">${L.slice(0,2).map((n,i)=>noteHtml(n,i)).join('')}${L.length?`<div class="nfoot">${L.length>2?`<span class="more" data-more="1" title="Show all ${L.length} notes">+${L.length-2} more</span>`:''}<span class="add">+ add note</span></div>`:'<span class="add">+ add note</span>'}</div>`}).join('')}</div>`).join('');
   const nhd=`<div class="hd">${NC.map(([,n],i)=>`<div class="${i===NC.length-1?'last':''}">${n}</div>`).join('')}</div>`;
-  $('cal').innerHTML=rows+hd;$('ncal').innerHTML=nrows+nhd;
+  $('cal').innerHTML=rows+hd;$('ncal').innerHTML=nrows+nhd;layoutFlags();
   $('cal').classList.toggle('sel-on',!!sel);$('cal').classList.toggle('mode-off',offMode);
   $('notesPane').hidden=tab!=='notes';$('projPane').hidden=tab!=='projects';
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
