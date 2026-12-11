@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .colhead{height:40px;display:flex;align-items:center;gap:6px;padding:0 4px 4px 6px;flex:none;position:relative}
 .colhead h1{font:600 15px/1 Inter,sans-serif;margin:0 2px 0 0;white-space:nowrap;flex:none}
 .colhead .mon-btn{flex:none}
-.colhead .stat{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:5px;margin:0 4px;flex:none;white-space:nowrap}
+.colhead .stat{font-size:0;color:var(--mut);display:flex;align-items:center;gap:0;margin:0 6px;padding:6px;cursor:default;flex:none;white-space:nowrap}
 .colhead .stat::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut)}
 .colhead .stat.ok::before{background:#3c9a4a}
 .colhead .stat.local::before{background:var(--gold)}
@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jump.show{display:flex}
 .jump input{width:160px}
 .colhead .btn{height:28px;font-size:12px;flex:none}
-.colhead #undo{width:30px;padding:0;font-size:14px}
+.colhead #undo{display:none}
 .boardCard{flex:1;min-height:0;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px 6px 12px 12px;display:flex;overflow:hidden}
 .board{overflow-y:auto;overflow-x:hidden;position:relative;padding-right:6px;scrollbar-width:thin}
 .cal,.ncal{display:grid;gap:var(--g);padding-top:10px}
@@ -93,7 +93,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fl>.b{bottom:-9px;flex-direction:column-reverse}
 .flag{font-size:10.5px;font-weight:600;line-height:1;padding:3px 9px 4px 6px;border-radius:0 9px 9px 0;background:var(--c);color:var(--t);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;transition:opacity .15s;touch-action:none;user-select:none}
 .flag.ms{background:color-mix(in srgb,var(--c) 50%,var(--cell));color:var(--ink)}
-.flag.dn{opacity:.4}
+.flag.dn{opacity:.45}
+dialog.pop{width:240px;padding:8px;border-radius:12px;margin:0;inset:auto;box-shadow:0 8px 28px rgb(0 0 0/.18)}
+dialog.pop::backdrop{background:transparent}
+dialog.pop textarea{width:100%;box-sizing:border-box;font:12px/1.35 Inter,sans-serif;border:1px solid var(--rule);border-radius:8px;padding:6px 8px;resize:none;background:var(--cell);color:var(--ink);margin:0}
+dialog.pop textarea:focus{outline:none;border-color:var(--acc)}
+.pacts{display:flex;align-items:center;gap:4px;margin-top:6px}
+.pbtn{height:22px;padding:0 9px;font-size:11px;border:1px solid var(--rule);border-radius:7px;background:var(--cell);color:var(--ink);cursor:pointer}
+.pbtn.pri{background:var(--ink);color:var(--cell);border-color:var(--ink)}
+.plnk{background:none;border:0;padding:0 2px;font-size:11px;color:var(--mut);cursor:pointer}.plnk:hover{color:var(--bad)}
 .flag.hn{position:relative;padding-right:14px}
 .flag.hn::after{content:'';position:absolute;right:4px;top:3px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.85}
 .dragging,.dragging *{cursor:grabbing!important}
@@ -265,7 +273,7 @@ tbody tr:hover{background:var(--cell)}
       <button class="mon-btn" id="monB" aria-haspopup="true" aria-expanded="false" title="Jump to a date">December 2026</button>
       <span class="sp"></span>
       <span class="stat" id="stat">Connecting…</span>
-      <button class="btn" id="undo" disabled title="Undo (Ctrl or Cmd + Z)" aria-label="Undo">↶</button>
+      <button class="btn" id="undo" disabled hidden aria-label="Undo">↶</button>
       <button class="btn" id="tdy">Today</button>
       <div class="jump" id="jump"><input type="date" id="jumpD" aria-label="Jump to date"><button class="btn pri" id="jumpGo">Go</button></div>
     </div>
@@ -296,10 +304,9 @@ tbody tr:hover{background:var(--cell)}
 </main>
 
 
-<dialog id="fnd" class="small"><form id="fnf" method="dialog">
-  <h2 id="fnT">Note</h2>
-  <label for="fnText">Note</label><textarea id="fnText" rows="2" placeholder="e.g. Only the priority images are due"></textarea>
-  <div class="acts"><button type="button" class="btn del" id="fnDel">Delete note</button><button type="button" class="btn" id="fnCan">Cancel</button><button class="btn pri">Save</button></div>
+<dialog id="fnd" class="pop"><form id="fnf" method="dialog">
+  <textarea id="fnText" rows="2" placeholder="Add a note" aria-labelledby="fnT"></textarea><span id="fnT" hidden></span>
+  <div class="pacts"><button type="button" class="plnk" id="fnDel">Delete</button><span class="sp"></span><button type="button" class="pbtn" id="fnCan">Cancel</button><button class="pbtn pri">Save</button></div>
 </form></dialog>
 
 <dialog id="sd" class="small"><form id="sf" method="dialog">
@@ -411,7 +418,7 @@ const before=(d,k,dl,at)=>d<dl||(d===dl&&at!=='am'&&(at!=='mid'||k===0));
 const isLate=(p,c)=>!!(c.at&&!c.done&&!before(c.at.d,c.at.k,p.dl,p.dlAt||'eod'));
 function freeBefore(p,occ){const f={me:0,fl:0,ovr:0};for(let d=today;d<=p.dl;d=add(d,1))for(const[s]of S){if(X[s+'|'+d])continue;for(const k of[0,1])if(before(d,k,p.dl,p.dlAt||'eod')&&!occ[d+'|'+s+'|'+k])f[s==='me'?'me':s==='ovr'?'ovr':'fl']++}return f}
 function dotHtml(p,i){const c=p.c[i],late=isLate(p,c),stale=!!(c.at&&!c.done&&c.at.d<today),on=sel&&sel.p===p.id&&sel.i===i;
-  return `<button class="dot${c.done?' done':''}${p.status==='client'?' atc':''}${late?' late':stale?' stale':''}${on?' sel':''}" draggable="true" data-p="${esc(p.id)}" data-i="${i}" style="--c:#${hex(p.col)};--t:${txt(p.col)}" title="${esc(p.name)}${c.done?', done':''}${late?', after deadline':''}${stale&&!late?', past and not marked done':''}. Double-click to mark ${c.done?'not done':'done'}; drag to move." aria-label="${esc(p.name)} block ${i+1}">${esc(p.ini)}</button>`}
+  return `<button class="dot${c.done?' done':''}${p.status==='client'||(c.at&&stOf(p)!=='live')?' atc':''}${late?' late':stale?' stale':''}${on?' sel':''}" draggable="true" data-p="${esc(p.id)}" data-i="${i}" style="--c:#${hex(p.col)};--t:${txt(p.col)}" title="${esc(p.name)}${c.done?', done':''}${late?', after deadline':''}${stale&&!late?', past and not marked done':''}. Double-click to mark ${c.done?'not done':'done'}; drag to move." aria-label="${esc(p.name)} block ${i+1}">${esc(p.ini)}</button>`}
 
 function noteHtml(n,i,tag='div'){const nc=NOTE_COLS.find(x=>x[0]===n.c)||NOTE_COLS[0];return `<${tag}${tag=='button'?' type="button"':''} class="note" data-ni="${i}" style="--c:#${nc[2]}" title="${esc(n.t)}">${esc(n.t)}</${tag}>`}
 function nl(k){const v=N[k];return !v?[]:Array.isArray(v)?v:[v]}
@@ -424,7 +431,7 @@ function renderCal(occ){
     const cells=S.map(([s,n])=>X[s+'|'+d]?`<div class="st off" data-s="${s}" data-d="${d}" title="${esc(n||'Stream')} unavailable. Click to make available again."></div>`:
       `<div class="st${s==='ovr'?' ovr':''}" data-s="${s}" data-d="${d}">${[1,0].map(k=>{const o=occ[d+'|'+s+'|'+k];return `<div class="sl" data-s="${s}" data-d="${d}" data-k="${k}" tabindex="${sel&&!o?0:-1}" aria-label="${esc(n||'Extra stream')} ${lab(d)} ${k?'afternoon':'morning'}">${o?dotHtml(P[o.p],o.i):''}</div>`}).join('')}</div>`).join('');
     const cnt={eod:0,mid:0,am:0},fg={eod:[],mid:[],am:[]};
-    const lns=lines.map(([p,dl,at])=>{const i=cnt[at]++,pos=at==='eod'?`top:${i*5}px`:at==='mid'?`top:calc(50% + ${i*5}px)`:`bottom:${i*5}px`,dn=stOf(p)==='delivered';
+    const lns=lines.map(([p,dl,at])=>{const i=cnt[at]++,pos=at==='eod'?`top:${i*5}px`:at==='mid'?`top:calc(50% + ${i*5}px)`:`bottom:${i*5}px`,dn=stOf(p)!=='live';
       const fn=dl?p.dlNote:(p.msNote||{})[d];fg[at].push(`<span class="flag ${dl?'dl':'ms'}${dn?' dn':''}${fn?' hn':''}" data-hp="${esc(p.id)}" data-kind="${dl?'dl':'ms'}" data-from="${d}" style="--c:#${hex(p.col)};--t:${txt(p.col)}" title="${esc(p.name)} ${dl?'deadline':'milestone'}, ${AT[at]}.${fn?' Note: '+esc(fn)+'.':''} Click for a note, drag to move.">${esc(p.name)}</span>`);
       return `<div class="ln ${dl?'dl':'ms'} ${at}" data-hp="${esc(p.id)}" style="${pos};--c:#${hex(p.col)};${dn?'opacity:.35':''}"></div>`}).join('');
     const flags=`<div class="fl"><div class="t">${fg.eod.join('')}</div><div class="m">${fg.mid.join('')}</div><div class="b">${fg.am.join('')}</div></div>`;
@@ -564,7 +571,12 @@ document.addEventListener('pointerup',()=>{if(!fd)return;const f=fd;fd=null;docu
   saveP(p);render()});
 let fnKey=null;
 function openFlagNote(pid,kind,d){const p=P[pid];if(!p)return;fnKey={pid,kind,d};const v=kind==='dl'?p.dlNote:(p.msNote||{})[d];
-  $('fnT').textContent=`${p.name} · ${kind==='dl'?'deadline':'milestone'} ${lab(d)}`;$('fnText').value=v||'';$('fnDel').hidden=!v;$('fnd').showModal();$('fnText').focus()}
+  $('fnT').textContent=`Note for ${p.name} ${kind==='dl'?'deadline':'milestone'} ${lab(d)}`;$('fnText').value=v||'';$('fnDel').hidden=!v;
+  const fl=document.querySelector(`.flag[data-hp="${CSS.escape(pid)}"][data-kind="${kind}"][data-from="${d}"]`),dg=$('fnd');dg.showModal();
+  if(fl){const b=fl.getBoundingClientRect();dg.style.left=Math.min(b.left,innerWidth-252)+'px';dg.style.top=Math.min(b.bottom+4,innerHeight-dg.offsetHeight-8)+'px'}else{dg.style.left='calc(50% - 120px)';dg.style.top='40%'}
+  $('fnText').focus()}
+$('fnd').addEventListener('click',e=>{if(e.target===$('fnd'))$('fnd').close()});
+$('fnText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('fnf').requestSubmit()}});
 function setFlagNote(v){const p=P[fnKey.pid];if(!p)return;push('p',p.id);if(fnKey.kind==='dl'){if(v)p.dlNote=v;else delete p.dlNote}else{const mn={...(p.msNote||{})};if(v)mn[fnKey.d]=v;else delete mn[fnKey.d];p.msNote=mn}saveP(p);$('fnd').close();render()}
 $('fnf').onsubmit=e=>{e.preventDefault();setFlagNote($('fnText').value.trim())};
 $('fnDel').onclick=()=>setFlagNote('');
