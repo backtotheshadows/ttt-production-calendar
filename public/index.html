@@ -155,7 +155,9 @@ dialog.pop textarea:focus{outline:none;border-color:var(--acc)}
 .tab small{font-size:11px;color:var(--mut);margin-left:5px;font-weight:500}
 .page{flex:1;min-height:0;background:var(--cell);border-radius:0 18px 18px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
 #projPane{padding:14px 22px 18px}
-#projPane .bar2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#projPane .bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#projPane{scrollbar-gutter:stable}
+#newp{flex:none}
 #projPane .tbl{max-height:none;margin-top:0}
 .pane{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
 .pane[hidden]{display:none}
@@ -351,7 +353,7 @@ tbody tr:hover{background:var(--cell)}
     </div>
     <div class="page">
       <div class="pane" id="notesPane" hidden><div class="ncal" id="ncal"></div></div>
-      <div class="pane" id="projPane"><div class="bar2"><div class="shw" id="shw"></div><button type="button" class="btn go" id="newp">+ New Project</button></div><div id="secs"></div>
+      <div class="pane" id="projPane"><div class="bar2"><div class="shw" id="shw"></div><button type="button" class="btn go" id="newp" title="New project" aria-label="New project">+ New</button></div><div id="secs"></div>
         <details class="key"><summary>What the marks mean</summary><div class="keyg">
           <div><i class="k-dot"></i><span>4 hours of work; colour is the project, initials the photographer</span></div>
           <div><i class="k-sd"></i><span>Start date: drag its flag to move it</span></div>
@@ -650,7 +652,7 @@ $('pal').innerHTML=PAL.map(([h,n])=>`<label data-tip="${n} · #${h}"><input type
 const palv=()=>{const r=document.querySelector('#pal input:checked'),x=r&&PAL.find(q=>q[0]===r.value);$('palv').textContent=x?`Selected: ${x[1]} · #${x[0]}`:''};
 const setPeCol=()=>{const r=document.querySelector('#pal input:checked');$('pf').style.setProperty('--c','#'+hex(r&&r.value))};
 $('pal').addEventListener('change',()=>{palv();setPeCol();$('colD').open=false});
-const ATO=v=>`<option value="eod"${v==='eod'?' selected':''}>End of day</option><option value="mid"${v==='mid'?' selected':''}>Midday</option><option value="am"${v==='am'?' selected':''}>Morning</option>`;
+const ATO=v=>`<option value="eod"${v==='eod'?' selected':''}>End of day</option><option value="mid"${v==='mid'?' selected':''}>Midday</option>`;
 function readMs(){return [...$('msRows').children].map(r=>({d:r.querySelector('.mD').value,at:r.querySelector('.mA').value,n:r.querySelector('.mN').value}))}
 function msRowsRender(){$('msRows').innerHTML=msList.map((m,i)=>`<div class="drow"><i class="lk ms"></i><b>Milestone</b><input class="mD" type="date" value="${esc(m.d)}" aria-label="Milestone date"><select class="mA" aria-label="Milestone time">${ATO(m.at||'eod')}</select><input class="mN" value="${esc(m.n||'')}" placeholder="Note" aria-label="Milestone note"><button type="button" class="rmx" data-rmms="${i}" title="Remove this milestone" aria-label="Remove this milestone">×</button></div>`).join('')}
 $('msRows').onclick=e=>{const b=e.target.closest('[data-rmms]');if(b){msList=readMs();msList.splice(+b.dataset.rmms,1);msRowsRender()}};
@@ -672,7 +674,7 @@ function setZoom(z){Z=Math.round(Math.min(1.6,Math.max(.6,z))*10)/10;try{localSt
   document.documentElement.style.zoom=Z===1?'':Z;$('zVal').textContent=Math.round(Z*100)+'%';const t=viewOf();render();if(t.d){const r=$('cal').querySelector(`.row[data-d="${t.d}"]`);if(r)$('board').scrollTop=r.offsetTop+t.o*r.offsetHeight}}
 $('zIn').onclick=()=>setZoom(Z+.1);$('zOut').onclick=()=>setZoom(Z-.1);$('zVal').onclick=()=>setZoom(1);
 let fd=null;
-function rowAt(x,y){const el=document.elementFromPoint(x,y);const r=el&&el.closest('.row');if(!r)return null;const b=r.getBoundingClientRect(),f=(y-b.top)/b.height;return{r,d:r.dataset.d,at:f<.34?'eod':f>.66?'am':'mid'}}
+function rowAt(x,y){const el=document.elementFromPoint(x,y);const r=el&&el.closest('.row');if(!r)return null;const b=r.getBoundingClientRect(),f=(y-b.top)/b.height;return{r,d:r.dataset.d,at:fd&&fd.kind==='ms'?(f<.5?'eod':'mid'):f<.34?'eod':f>.66?'am':'mid'}}
 document.addEventListener('pointerdown',e=>{const f=e.target.closest('.flag');if(!f||e.button!==0)return;const p=P[f.dataset.hp];if(!p)return;e.preventDefault();fd={p,kind:f.dataset.kind,from:f.dataset.from,x:e.clientX,y:e.clientY,moved:false,hit:null}});
 document.addEventListener('pointermove',e=>{if(!fd)return;if(!fd.moved&&Math.abs(e.clientY-fd.y)+Math.abs(e.clientX-fd.x)<5)return;fd.moved=true;document.body.classList.add('dragging');
   const bd=$('board'),bb=bd.getBoundingClientRect();if(e.clientY<bb.top+40)bd.scrollTop-=12;else if(e.clientY>bb.bottom-60)bd.scrollTop+=12;
