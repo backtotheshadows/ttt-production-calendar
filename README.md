@@ -17,7 +17,8 @@ A desktop web app for planning studio production time. Each circle is 4 hours of
 3. **Build > Authentication > Get started > Sign-in method > Email/Password > Enable.**
 4. **Authentication > Users > Add user** for you and for your assistant, each with a password.
 5. **Project settings > General > Your apps > Add app > Web (</>)**. Copy the `firebaseConfig` values into `public/config.js`.
-6. Put your two emails (lowercase) in `firestore.rules`.
+6. Put your two emails (lowercase) in `firestore.rules` and `database.rules.json`.
+7. **Databases & Storage > Realtime Database > Create database** (United States, locked mode). Copy its URL into `databaseURL` in `public/config.js`. This powers live cursors and follow mode.
 
 ## Deploy (Firebase Hosting)
 
@@ -26,7 +27,7 @@ npm install
 npm install -g firebase-tools
 firebase login
 firebase use --add            # pick the project
-npm run deploy                # builds fb.js, deploys the site and the rules
+npm run deploy                # builds fb.js, deploys the site and both sets of rules
 ```
 
 ## Custom subdomain

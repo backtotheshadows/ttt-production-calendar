@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "presence": {
+      ".read": "auth != null && (auth.token.email.toLowerCase() === 'brent_adams@twothreetwo.com' || auth.token.email.toLowerCase() === 'cassandra_victor@twothreetwo.com')",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && (auth.token.email.toLowerCase() === 'brent_adams@twothreetwo.com' || auth.token.email.toLowerCase() === 'cassandra_victor@twothreetwo.com')"
+      }
+    }
+  }
+}

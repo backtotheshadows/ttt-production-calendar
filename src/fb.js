@@ -7,6 +7,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
          collection, doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
+import { getDatabase, ref as dref, update, onValue, onDisconnect, remove } from 'firebase/database';
 
 const cfg = (window.TTT_CONFIG || {}).firebase;
 const $ = id => document.getElementById(id);
@@ -38,12 +39,30 @@ if (!cfg || !cfg.apiKey || /PASTE/.test(cfg.apiKey)) {
     doc: path => ref(doc(fs, path))
   };
 
+  // Live presence (cursors, follow mode). Needs databaseURL in config.js; without it the app works as before.
+  let meRef = null;
+  function startPresence(user) {
+    if (!cfg.databaseURL || meRef) return;
+    try {
+      const rdb = getDatabase(app);
+      meRef = dref(rdb, 'presence/' + user.uid);
+      const hello = () => update(meRef, { email: user.email, t: Date.now() }).catch(() => {});
+      onValue(dref(rdb, '.info/connected'), s => { if (s.val()) { onDisconnect(meRef).remove(); hello(); } });
+      setInterval(hello, 30000);
+      window.tttPresenceResolve({ uid: user.uid, email: user.email, update: v => update(meRef, v).catch(() => {}) });
+      onValue(dref(rdb, 'presence'), s => {
+        const all = s.val() || {}; delete all[user.uid];
+        window.__tttPeers = all; if (window.tttPresenceCb) window.tttPresenceCb(all);
+      }, () => {});
+    } catch (e) { console.warn('Presence unavailable', e); }
+  }
+
   let started = false;
   onAuthStateChanged(auth, user => {
     if (user) {
       gate.hidden = true;
       const who = $('who'); if (who) { who.hidden = false; who.title = 'Signed in as ' + user.email + '. Click to sign out.'; }
-      if (!started) { started = true; window.tttDbResolve(db); }
+      if (!started) { started = true; window.tttDbResolve(db); startPresence(user); }
     } else {
       if (started) { location.reload(); return; }   // signed out: start clean
       gate.hidden = false; gForm.hidden = false; say(''); $('gEmail').focus();
@@ -61,5 +80,5 @@ if (!cfg || !cfg.apiKey || /PASTE/.test(cfg.apiKey)) {
     try { await sendPasswordResetEmail(auth, em); say('A reset link is on its way to ' + em + '.'); }
     catch (err) { say('Could not send a reset link: ' + (err.code || err.message), true); }
   });
-  const who = $('who'); if (who) who.addEventListener('click', () => signOut(auth));
+  const who = $('who'); if (who) who.addEventListener('click', async () => { if (meRef) await remove(meRef).catch(() => {}); signOut(auth); });
 }

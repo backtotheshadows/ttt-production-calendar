@@ -262,6 +262,16 @@ tbody tr:hover{background:var(--cell)}
 .tabs .sp{flex:1}
 /* the calendar column is as wide as the board; its header may not widen it */
 .app>.col:first-child .colhead{width:0;min-width:100%;box-sizing:border-box}
+#plyr{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.pcur{position:absolute;left:0;top:0;transition:transform 90ms linear;will-change:transform}
+.pcur svg{display:block;filter:drop-shadow(0 1px 1px rgb(0 0 0/.25))}
+.pcur span{position:absolute;left:12px;top:14px;background:var(--pc);color:#fff;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.pedge{position:absolute;transform:translateX(-50%);pointer-events:auto;border:0;background:var(--pc);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.18)}
+.ptab{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px var(--cell)}
+.pchips{display:flex;gap:3px;flex:none}
+.pchip{width:22px;height:22px;border-radius:50%;border:2px solid var(--pc);background:var(--cell);color:var(--pc);font-size:11px;font-weight:700;padding:0;cursor:pointer;display:grid;place-items:center}
+.pchip.on{background:var(--pc);color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent)}
+.dot.rdrag{outline:2px dashed var(--pc);outline-offset:2px;opacity:.6}
 </style>
 </head>
 <body>
@@ -272,6 +282,7 @@ tbody tr:hover{background:var(--cell)}
       <h1>Production Calendar</h1>
       <button class="mon-btn" id="monB" aria-haspopup="true" aria-expanded="false" title="Jump to a date">December 2026</button>
       <span class="sp"></span>
+      <span class="pchips" id="pchips"></span>
       <span class="stat" id="stat">Connecting…</span>
       <button class="btn" id="undo" disabled hidden aria-label="Undo">↶</button>
       <button class="btn" id="tdy">Today</button>
@@ -339,6 +350,7 @@ tbody tr:hover{background:var(--cell)}
   <div class="acts"><button type="button" class="btn del" id="nDel">Delete note</button><button type="button" class="btn" id="nCan">Cancel</button><button class="btn pri">Save</button></div>
 </form></dialog>
 
+<div id="plyr" aria-hidden="true"></div>
 <div id="gate"><div class="gcard">
   <h2>Production Calendar</h2><p>Sign in to see the shared board.</p>
   <form id="gForm" hidden>
@@ -352,6 +364,7 @@ tbody tr:hover{background:var(--cell)}
 <script src="config.js"></script>
 <script>
 window.tttDbP=new Promise(r=>{window.tttDbResolve=r});
+window.tttPresenceP=new Promise(r=>{window.tttPresenceResolve=r});
 
 {
 const PAL=[['c6dcff','Blue'],['abc5fd','Blue medium'],['416ddc','Blue dark'],['3153a8','Blue darker'],['cfebfe','Cyan'],['a4dafd','Cyan medium'],['7ac8fd','Cyan dark'],['3d679e','Cyan darker'],['d1f4f0','Teal'],['a1eae0','Teal medium'],['7cdcd4','Teal dark'],['44716d','Teal darker'],['d9f5d2','Green'],['b0df97','Green medium'],['4e8925','Green dark'],['352a12','Green darker'],['f9eab7','Yellow'],['f4d571','Yellow medium'],['eeb92d','Yellow dark'],['9c6015','Yellow darker'],['f7dfcc','Orange'],['ecb58e','Orange medium'],['b9460b','Orange dark'],['933033','Orange darker'],['f3d3df','Red'],['e9a4be','Red medium'],['bc063d','Red dark'],['971442','Red darker'],['efd0fa','Pink'],['e095eb','Pink medium'],['bd05a4','Pink dark'],['920d7f','Pink darker'],['ddd9fb','Purple'],['b9adf9','Purple medium'],['6d3aea','Purple dark'],['5835aa','Purple darker'],['e6e8ef','Gray'],['c4c6cb','Gray light'],['5d616d','Gray medium'],['3b3d40','Gray dark']];
@@ -437,7 +450,7 @@ function renderCal(occ){
     const flags=`<div class="fl"><div class="t">${fg.eod.join('')}</div><div class="m">${fg.mid.join('')}</div><div class="b">${fg.am.join('')}</div></div>`;
     const dd=pd(d);return `<div data-d="${d}" class="row${rc(d)}"><div class="day"><b>${dd.getDate()}</b><span>${WD[dw]}${dd.getDate()===1?' '+MON[dd.getMonth()]:''}</span></div>${cells}${flags}<div class="lns">${lns}</div></div>`}).join('');
   const hd=`<div class="hd"><div></div>${S.map(([s,n],i)=>{const ed=s!=='me'&&s!=='ovr';return `<div class="st-h${ed?' ed':''}${!n?' blank':''}${i===S.length-1?' last':''}" data-sn="${s}"${ed?' tabindex="0" title="Click to rename"':''}>${esc(n)}</div>`}).join('')}<div class="gap"><button type="button" class="btn offb${offMode?' on':''}" id="offm" aria-pressed="${offMode}">${offMode?'Done marking':'Mark days off'}</button></div></div>`;
-  const nrows=days.map(d=>`<div class="nrow${rc(d)}">${NC.map(([c])=>{const L=nl(d+'|'+c);return `<div class="nt" data-n="${d}|${c}" tabindex="0" aria-label="Notes for ${c} on ${lab(d)}">${L.slice(0,2).map((n,i)=>noteHtml(n,i)).join('')}${L.length?`<div class="nfoot">${L.length>2?`<span class="more" data-more="1" title="Show all ${L.length} notes">+${L.length-2} more</span>`:''}<span class="add">+ add note</span></div>`:'<span class="add">+ add note</span>'}</div>`}).join('')}</div>`).join('');
+  const nrows=days.map(d=>`<div class="nrow${rc(d)}" data-d="${d}">${NC.map(([c])=>{const L=nl(d+'|'+c);return `<div class="nt" data-n="${d}|${c}" tabindex="0" aria-label="Notes for ${c} on ${lab(d)}">${L.slice(0,2).map((n,i)=>noteHtml(n,i)).join('')}${L.length?`<div class="nfoot">${L.length>2?`<span class="more" data-more="1" title="Show all ${L.length} notes">+${L.length-2} more</span>`:''}<span class="add">+ add note</span></div>`:'<span class="add">+ add note</span>'}</div>`}).join('')}</div>`).join('');
   const nhd=`<div class="hd">${NC.map(([,n],i)=>`<div class="${i===NC.length-1?'last':''}">${n}</div>`).join('')}</div>`;
   $('cal').innerHTML=rows+hd;$('ncal').innerHTML=nrows+nhd;
   $('cal').classList.toggle('sel-on',!!sel);$('cal').classList.toggle('mode-off',offMode);
@@ -480,7 +493,7 @@ function renderSecs(occ){
   $('smp').textContent=isSample?'Sample projects copied from the whiteboard screenshot, dated Dec 10 to 23. Your first change saves the board.':'';
 }
 function renderBar(){}
-function render(){const occ=occMap();renderCal(occ);renderSecs(occ);renderBar()}
+function render(){const occ=occMap();renderCal(occ);renderSecs(occ);renderBar();if(typeof schedulePaint==='function')schedulePaint()}
 function place(pid,i,d,s,k){
   const p=P[pid];if(!p||X[s+'|'+d])return;const c=p.c[i],o=occMap()[d+'|'+s+'|'+k];
   if(o&&o.p===pid&&o.i===i){sel=null;render();return}
@@ -613,6 +626,61 @@ async function seed(){
   if(mode!=='db')return;const b=$('seed');if(b){b.disabled=true;b.textContent='Loading…'}
   try{for(const p of SAMPLE.projects)await db.collection('projects').doc(p.id).set(clone(p));await db.doc('board/notes').set({m:SAMPLE.notes});await db.doc('board/offs').set({m:SAMPLE.offs})}catch(e){status('Could not load sample: '+(e.message||e))}
 }
+
+// ---- Live presence: see each other's cursor, follow each other's view ----
+const PR={api:null,peers:{},follow:null,last:0,pending:null,tm:null,raf:0,lastView:''};
+const PCOL=['#e8590c','#2f55d4','#0f9d58','#c2185b','#7048e8','#0b7285'];
+function pName(e){const l=(e||'').split('@')[0].split(/[._-]/)[0];return l?l[0].toUpperCase()+l.slice(1):'Someone'}
+function pCol(e){let h=7;for(const ch of (e||'').toLowerCase())h=(h*31+ch.charCodeAt(0))>>>0;return PCOL[h%PCOL.length]}
+function locate(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
+  if(el.closest('dialog'))return{a:'v',x:x/innerWidth,y:y/innerHeight};
+  const row=el.closest('#cal .row');if(row&&row.dataset.d){const b=row.getBoundingClientRect();return{a:'b',d:row.dataset.d,fy:(y-b.top)/b.height,fx:x-b.left}}
+  const nr=el.closest('#ncal .nrow');if(nr&&nr.dataset.d){const b=nr.getBoundingClientRect();return{a:'n',d:nr.dataset.d,fy:(y-b.top)/b.height,fx:(x-b.left)/b.width}}
+  const pp=el.closest('#projPane');if(pp){const b=pp.getBoundingClientRect();return{a:'p',y:y-b.top+pp.scrollTop,fx:(x-b.left)/b.width}}
+  return{a:'v',x:x/innerWidth,y:y/innerHeight}}
+function viewOf(){const b=$('board');let d=null,o=0;for(const r of $('cal').children){if(!r.dataset.d)continue;if(r.offsetTop+r.offsetHeight>b.scrollTop){d=r.dataset.d;o=Math.round(b.scrollTop-r.offsetTop);break}}return{tab,d,o,ps:Math.round($('projPane').scrollTop)}}
+function publish(extra){if(!PR.api)return;PR.pending=Object.assign(PR.pending||{},extra||{});const now=Date.now();
+  if(now-PR.last<70){clearTimeout(PR.tm);PR.tm=setTimeout(()=>publish(),75);return}
+  PR.last=now;const v={...PR.pending,view:viewOf(),t:now};PR.pending=null;PR.api.update(v)}
+function peerList(){const now=Date.now();return Object.entries(PR.peers).filter(([,u])=>u&&u.email&&now-(u.t||0)<120000)}
+function pointFor(p){if(!p)return null;
+  if(p.a==='b'){const bd=$('board').getBoundingClientRect(),r=$('cal').querySelector(`.row[data-d="${p.d}"]`);
+    if(!r){const top=$('cal').querySelector('.row[data-d]');return{edge:top&&p.d>top.dataset.d?'top':'bottom',d:p.d}}
+    const b=r.getBoundingClientRect(),y=b.top+p.fy*b.height;if(y<bd.top)return{edge:'top',d:p.d};if(y>bd.bottom-34)return{edge:'bottom',d:p.d};return{x:b.left+p.fx,y}}
+  if(p.a==='n'){if(tab!=='notes')return{tabb:'notes'};const pn=$('notesPane').getBoundingClientRect(),r=$('ncal').querySelector(`.nrow[data-d="${p.d}"]`);if(!r)return null;
+    const b=r.getBoundingClientRect(),y=b.top+p.fy*b.height;if(y<pn.top||y>pn.bottom-34)return null;return{x:b.left+p.fx*b.width,y}}
+  if(p.a==='p'){if(tab!=='projects')return{tabb:'projects'};const pp=$('projPane'),b=pp.getBoundingClientRect(),y=b.top+p.y-pp.scrollTop;if(y<b.top||y>b.bottom)return null;return{x:b.left+p.fx*b.width,y}}
+  return{x:p.x*innerWidth,y:p.y*innerHeight}}
+function paintPresence(){PR.raf=0;const L=$('plyr');if(!L)return;let h='',chips='';
+  document.querySelectorAll('.dot.rdrag').forEach(d=>{d.classList.remove('rdrag');d.style.removeProperty('--pc')});
+  const bd=$('board').getBoundingClientRect();
+  for(const[id,u]of peerList()){const c=pCol(u.email),n=pName(u.email),f=PR.follow===id;
+    chips+=`<button type="button" class="pchip${f?' on':''}" data-follow="${esc(id)}" style="--pc:${c}" title="${esc(n)} is here. ${f?'Following their view: click to stop.':'Click to follow their view.'}">${esc(n[0])}</button>`;
+    const pt=pointFor(u.pos);
+    if(pt&&pt.edge)h+=`<button type="button" class="pedge" data-goto="${esc(pt.d)}" style="--pc:${c};left:${bd.left+bd.width/2}px;top:${pt.edge==='top'?bd.top+6:bd.bottom-60}px">${pt.edge==='top'?'↑':'↓'} ${esc(n)} · ${lab(pt.d)}</button>`;
+    else if(pt&&pt.tabb){const t=document.querySelector(`.tab[data-tab="${pt.tabb}"]`);if(t){const b=t.getBoundingClientRect();h+=`<span class="ptab" style="--pc:${c};left:${b.right-10}px;top:${b.top+4}px" title="${esc(n)} is on this tab"></span>`}}
+    else if(pt)h+=`<div class="pcur" style="--pc:${c};transform:translate(${Math.round(pt.x)}px,${Math.round(pt.y)}px)"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M1.5 1.5l10.5 8.2-4.8.7-2.6 5.1z" fill="${c}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${esc(n)}</span></div>`;
+    if(u.drag&&u.drag.p!=null){const d=document.querySelector(`.dot[data-p="${CSS.escape(String(u.drag.p))}"][data-i="${+u.drag.i}"]`);if(d){d.classList.add('rdrag');d.style.setProperty('--pc',c)}}}
+  if($('pchips').innerHTML!==chips)$('pchips').innerHTML=chips;L.innerHTML=h}
+function schedulePaint(){if(!PR.raf)PR.raf=requestAnimationFrame(paintPresence)}
+function applyFollow(){if(!PR.follow)return;const u=PR.peers[PR.follow];if(!u||!u.view){return}const v=u.view,k=JSON.stringify(v);if(k===PR.lastView)return;PR.lastView=k;
+  if(v.tab&&v.tab!==tab){tab=v.tab;render()}
+  if(v.d){let r=$('cal').querySelector(`.row[data-d="${v.d}"]`);if(!r){ensure(v.d);render();r=$('cal').querySelector(`.row[data-d="${v.d}"]`)}if(r){PR.prog=true;$('board').scrollTop=r.offsetTop+(v.o||0)}}
+  if(tab==='projects')$('projPane').scrollTop=v.ps||0}
+function stopFollow(){if(PR.follow){PR.follow=null;PR.lastView='';schedulePaint()}}
+document.addEventListener('pointermove',e=>{if(PR.api)publish({pos:locate(e.clientX,e.clientY)})},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>publish({pos:null}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)publish({pos:null})});
+document.addEventListener('dragstart',e=>{const d=e.target.closest&&e.target.closest('.dot');if(d)publish({drag:{p:d.dataset.p,i:+d.dataset.i}})});
+document.addEventListener('dragend',()=>publish({drag:null}));
+document.addEventListener('drop',()=>publish({drag:null}));
+['board','projPane','notesPane'].forEach(id=>$(id).addEventListener('scroll',()=>{schedulePaint();if(PR.prog){PR.prog=false;return}publish()},{passive:true}));
+['wheel','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{if(ev==='keydown'&&!/Arrow|Page|Home|End/.test(e.key))return;stopFollow()},{passive:true}));
+addEventListener('resize',schedulePaint);
+document.addEventListener('click',e=>{const f=e.target.closest('[data-follow]');if(f){const id=f.dataset.follow;PR.follow=PR.follow===id?null:id;PR.lastView='';applyFollow();schedulePaint();return}
+  const g=e.target.closest('[data-goto]');if(g){stopFollow();ensure(g.dataset.goto);scrollTarget={d:g.dataset.goto,where:'center'};render()}
+  const tb=e.target.closest('.tab');if(tb){stopFollow();setTimeout(()=>publish(),0)}});
+window.tttPresenceP.then(api=>{PR.api=api;window.tttPresenceCb=all=>{PR.peers=all||{};applyFollow();schedulePaint()};if(window.__tttPeers)window.tttPresenceCb(window.__tttPeers);publish({pos:null})});
 
 loadLocal();render();
 (async()=>{
