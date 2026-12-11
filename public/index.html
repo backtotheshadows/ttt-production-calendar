@@ -28,8 +28,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
 .btn:disabled{opacity:.4;cursor:default}
-.btn.go{background:#2f8a4a;border-color:#2f8a4a;color:#fff;font-weight:600}
-.btn.go:hover{background:#267a3f}
+.btn.go{height:28px;padding:0 11px;font-size:12px;background:color-mix(in srgb,#2f8a4a 10%,var(--cell));border-color:color-mix(in srgb,#2f8a4a 35%,var(--cell));color:#2a7a42;font-weight:600;box-shadow:none}
+.btn.go:hover{background:color-mix(in srgb,#2f8a4a 18%,var(--cell));border-color:color-mix(in srgb,#2f8a4a 55%,var(--cell))}
 .btn:focus-visible,.dot:focus-visible,.sl:focus-visible,.nt:focus-visible,.est button:focus-visible,.tab:focus-visible,.flag:focus-visible,.mon-btn:focus-visible,.st-h:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .stat{font-size:11px;color:var(--mut);white-space:nowrap;margin-right:6px}
 .app{display:grid;grid-template-columns:auto minmax(380px,480px);justify-content:center;gap:28px;min-height:0;padding-top:22px;padding-bottom:22px}
@@ -61,14 +61,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row.we>div,.nrow.we>div{background:var(--we)}
 .row>.fl{background:transparent!important}
 .row>div.lns{background:none!important}
-.row.mon,.nrow.mon,.row.sat,.nrow.sat{margin-bottom:8px}
-.row:first-child>:nth-child(1),.row.sun>:nth-child(1),.row.fri>:nth-child(1),.nrow:first-child>:nth-child(1),.nrow.sun>:nth-child(1),.nrow.fri>:nth-child(1){border-top-left-radius:var(--r)}
-.row:first-child>:nth-child(7),.row.sun>:nth-child(7),.row.fri>:nth-child(7),.nrow:first-child>:nth-child(4),.nrow.sun>:nth-child(4),.nrow.fri>:nth-child(4){border-top-right-radius:var(--r)}
-.row.mon>:nth-child(1),.nrow.mon>:nth-child(1),.row.sat>:nth-child(1),.nrow.sat>:nth-child(1){border-bottom-left-radius:var(--r)}
-.row.mon>:nth-child(7),.nrow.mon>:nth-child(4),.row.sat>:nth-child(7),.nrow.sat>:nth-child(4){border-bottom-right-radius:var(--r)}
+.row.mon,.nrow.mon{margin-bottom:8px}
+.row:first-child>:nth-child(1),.row.sun>:nth-child(1),.nrow:first-child>:nth-child(1),.nrow.sun>:nth-child(1){border-top-left-radius:var(--r)}
+.row:first-child>:nth-child(7),.row.sun>:nth-child(7),.nrow:first-child>:nth-child(4),.nrow.sun>:nth-child(4){border-top-right-radius:var(--r)}
+.row.mon>:nth-child(1),.nrow.mon>:nth-child(1){border-bottom-left-radius:var(--r)}
+.row.mon>:nth-child(7),.nrow.mon>:nth-child(4){border-bottom-right-radius:var(--r)}
 .day{padding:6px 0 6px 10px;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
 .day b{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
 .day span{color:var(--mut);font-size:11px}
+.row.we:not(.today)>.day b{color:var(--mut);font-weight:500}
 .row.today>.day b,.row.today>.day span{color:var(--acc)}
 .row.today>.day{box-shadow:inset 3px 0 0 var(--acc)}
 .row.past>div:not(.lns):not(.fl),.nrow.past>div{opacity:.45}
@@ -89,7 +90,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ln.sd{border-top-style:dotted}
 .ln.am{transform:translateY(-3px)}
 .ln.mid{transform:translateY(-1.5px)}
-.row>.fl{position:relative;z-index:3;padding:0;overflow:visible}
+.row>.fl{position:relative;z-index:3;padding:0;overflow:visible;pointer-events:none}
+.fl .flag{pointer-events:auto}
 .fl>div{position:absolute;left:0;right:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 .fl>.t{top:-8px}
 .fl>.m{top:calc(50% - 8px)}
@@ -163,8 +165,7 @@ dialog.pop textarea:focus{outline:none;border-color:var(--acc)}
 .nrow>div+div{box-shadow:inset 1px 0 var(--rule)}
 .nrow.we{background:color-mix(in srgb,var(--card) 55%,var(--cell))}
 .nrow.we>div{background:none}
-.nrow.mon,.nrow.sat{box-shadow:none}
-.nrow.sun{border-radius:var(--r) var(--r) 0 0}.nrow.sat{border-radius:0 0 var(--r) var(--r)}
+.nrow.mon{box-shadow:none}
 .ncal .hd{grid-template-columns:repeat(4,minmax(0,1fr));display:grid;gap:0}
 .ncal .hd>div{background:none;text-align:left;padding-left:7px;font-weight:500;color:var(--mut)}
 .nt{padding:4px 5px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow-y:auto;scrollbar-width:none}
