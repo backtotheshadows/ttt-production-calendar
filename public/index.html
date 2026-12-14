@@ -386,10 +386,13 @@ tbody tr:hover{background:var(--cell)}
   .drow>:nth-child(4){grid-column:2;grid-row:2}.drow>:nth-child(5){grid-column:3/5;grid-row:2}
   .addms{margin-left:0}
   dialog.pop{max-width:calc(100% - 20px)}
-  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--rule);padding:4px 6px env(safe-area-inset-bottom)}
-  .mtabs button{flex:1;border:0;background:none;height:50px;font-size:12px;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  .mtabs button i{width:20px;height:16px;border:1.6px solid currentColor;border-radius:4px;display:block}
-  .mtabs button[aria-selected=true]{color:var(--acc);font-weight:600}
+  .app.wrap{padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+  .mtabs{display:flex;align-items:flex-start;gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);padding:0 14px env(safe-area-inset-bottom)}
+  .mtabs button{flex:1;border:0;height:38px;border-radius:0 0 12px 12px;background:var(--tabbg);font-size:13px;font-weight:500;color:var(--mut)}
+  .mtabs button[aria-selected=true]{height:44px;margin-top:-6px;color:var(--ink);font-weight:600;box-shadow:0 4px 12px rgb(40 30 10/.06)}
+  .mp-week .mtabs [data-mp=week],.mp-month .mtabs [data-mp=month]{background:var(--card)}
+  .mp-projects .mtabs [data-mp=projects],.mp-notes .mtabs [data-mp=notes]{background:var(--cell)}
+  body.mp-week .boardCard,body.mp-month .boardCard,body.mp-projects .page,body.mp-notes .page{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
   #plyr{display:none}
 }
 #plyr{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
@@ -491,7 +494,7 @@ tbody tr:hover{background:var(--cell)}
   <div class="acts"><button type="button" class="btn del" id="nDel">Delete note</button><button type="button" class="btn" id="nCan">Cancel</button><button class="btn pri">Save</button></div>
 </form></dialog>
 
-<nav class="mtabs" id="mtabs" role="tablist" aria-label="Screens"><button type="button" role="tab" data-mp="week"><i></i>Week</button><button type="button" role="tab" data-mp="month"><i></i>Month</button><button type="button" role="tab" data-mp="projects"><i></i>Projects</button><button type="button" role="tab" data-mp="notes"><i></i>Notes</button></nav>
+<nav class="mtabs" id="mtabs" role="tablist" aria-label="Screens"><button type="button" role="tab" data-mp="week">Week</button><button type="button" role="tab" data-mp="month">Month</button><button type="button" role="tab" data-mp="projects">Projects</button><button type="button" role="tab" data-mp="notes">Notes</button></nav>
 <div id="plyr" aria-hidden="true"></div>
 <div id="gate"><div class="gcard">
   <h2>Production Calendar</h2><p>Sign in to see the shared board.</p>
@@ -737,7 +740,7 @@ document.addEventListener('click',e=>{
   if(offMode){const c=t.closest('.st');if(c){push('x');const key=c.dataset.s+'|'+c.dataset.d;if(X[key])delete X[key];else{X[key]=1}saveX();render()}return}
   const xo=t.closest('[data-xdone]');if(xo){const[pid,ix]=xo.dataset.xdone.split('|'),p=P[pid],c=p&&p.c[+ix];armed=null;if(c){push('p',p.id);c.done=!c.done;saveP(p)}render();return}
   const mt=t.closest('[data-mp]');if(mt){setMp(mt.dataset.mp);return}
-  if(isPhone()){const pd0=t.closest('#cal .dot');if(pd0){armed={p:pd0.dataset.p,i:+pd0.dataset.i};render();return}
+  if(isPhone()){if(t.closest('#cal .dot'))return;
     const fl=t.closest('#cal .flag');if(fl){openFlagNote(fl.dataset.hp,fl.dataset.kind,fl.dataset.from);return}
     const mb=t.closest('.mbar');if(mb){openInProjects(mb.dataset.hp);return}}
   const dot=t.closest('.dot');
@@ -766,7 +769,7 @@ document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.o
 
 // Press and hold a circle on the calendar to show its delete ×.
 {let lp=null;const stop=()=>{if(lp){clearTimeout(lp.t);lp=null}};
-  document.addEventListener('pointerdown',e=>{const d=e.button===0&&e.target.closest('#cal .dot');if(!d||offMode||e.target.closest('.xdel'))return;const p=P[d.dataset.p],i=+d.dataset.i;
+  document.addEventListener('pointerdown',e=>{const d=e.button===0&&e.target.closest('#cal .dot');if(!d||isPhone()||offMode||e.target.closest('.xdel'))return;const p=P[d.dataset.p],i=+d.dataset.i;
     lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;armed={p:p.id,i};d.classList.add('armed');if(!d.querySelector('.xdel'))d.insertAdjacentHTML('beforeend',xdelHtml(p.id,i))},550)}});
   document.addEventListener('pointermove',e=>{if(lp&&Math.abs(e.clientX-lp.x)+Math.abs(e.clientY-lp.y)>5)stop()},{passive:true});
   ['pointerup','pointercancel','dragstart'].forEach(ev=>document.addEventListener(ev,stop))}
