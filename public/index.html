@@ -37,17 +37,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stat{font-size:11px;color:var(--mut);white-space:nowrap;margin-right:6px}
 .app{display:grid;grid-template-columns:auto minmax(380px,480px);justify-content:center;gap:28px;min-height:0;padding-top:22px;padding-bottom:22px}
 .col{display:flex;flex-direction:column;min-height:0}
-.colhead{height:40px;display:flex;align-items:center;gap:6px;padding:0 4px 4px 6px;flex:none;position:relative}
+.colhead{height:40px;display:flex;align-items:center;gap:6px;padding:0 2px 4px 4px;flex:none;position:relative}
 .colhead h1{font:600 15px/1 Inter,sans-serif;margin:0 2px 0 0;white-space:nowrap;flex:none}
 .colhead .mon-btn{flex:none}
-.colhead .stat{font-size:0;color:var(--mut);display:flex;align-items:center;gap:0;margin:0 6px;padding:6px;cursor:default;flex:none;white-space:nowrap}
-.colhead .stat::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut)}
-.colhead .stat.ok::before{background:#3c9a4a}
-.colhead .stat.local::before{background:var(--gold)}
+#stat{align-self:center}
+#stat{font-size:0;color:var(--mut);display:flex;align-items:center;gap:0;margin:0 6px;padding:6px;cursor:default;flex:none;white-space:nowrap}
+#stat::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut)}
+#stat.ok::before{background:#3c9a4a}
+#stat.local::before{background:var(--gold)}
 .colhead .sp{flex:1}
 .mon-btn{border:0;background:none;font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap;padding:4px 8px 4px 4px;border-radius:8px}
 .mon-btn:hover{background:var(--tabbg)}
-.mon-btn::after{content:'';display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);margin-left:9px}
+.mon-btn::after{content:'';display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);margin-left:7px}
 .jump{position:absolute;top:42px;left:150px;z-index:30;background:var(--cell);border-radius:14px;box-shadow:0 12px 40px rgb(0 0 0/.18);padding:14px;display:none;gap:8px;align-items:center}
 .jump.show{display:flex}
 .jump input{width:160px}
@@ -321,8 +322,10 @@ tbody tr:hover{background:var(--cell)}
 /* the calendar column is as wide as the board; its header may not widen it */
 .app>.col:first-child .colhead{width:0;min-width:100%;box-sizing:border-box}
 /* Month view: weeks as rows, projects as vertical bars from start (bottom) to deadline (top) */
-.vtabs{display:flex;gap:3px;align-self:flex-end;margin:0 4px -4px 8px;flex:none}
-.vtab{height:30px;padding:0 13px;border:0;border-radius:10px 10px 0 0;background:var(--tabbg);color:var(--mut);font-size:12.5px;font-weight:500}
+.vtabs{display:flex;gap:3px;align-self:flex-end;margin:0 0 -4px 4px;flex:none}
+.colhead{gap:4px}
+.colhead #tdy{padding:0 10px}
+.vtab{height:30px;padding:0 12px;border:0;border-radius:10px 10px 0 0;background:var(--tabbg);color:var(--mut);font-size:12.5px;font-weight:500}
 .vtab:hover{color:var(--ink)}
 .vtab[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600;height:34px}
 .board[hidden]{display:none}
@@ -403,7 +406,7 @@ tbody tr:hover{background:var(--cell)}
 .pcur span{position:absolute;left:12px;top:14px;background:var(--pc);color:#fff;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;white-space:nowrap}
 .pedge{position:absolute;transform:translateX(-50%);pointer-events:auto;border:0;background:var(--pc);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.18)}
 .ptab{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px var(--cell)}
-.pchips{display:flex;gap:3px;flex:none}
+.pchips{display:flex;gap:3px;flex:none;align-self:center}
 .pchip{width:22px;height:22px;border-radius:50%;border:2px solid var(--pc);background:var(--cell);color:var(--pc);font-size:11px;font-weight:700;padding:0;cursor:pointer;display:grid;place-items:center}
 .pchip.on{background:var(--pc);color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent)}
 .dot.rdrag{outline:2px dashed var(--pc);outline-offset:2px;opacity:.6}
@@ -418,8 +421,6 @@ tbody tr:hover{background:var(--cell)}
       <div class="vtabs" role="tablist" aria-label="Calendar view"><button class="vtab" role="tab" data-view="week" aria-selected="true">Week</button><button class="vtab" role="tab" data-view="month" aria-selected="false">Month</button></div>
       <button class="mon-btn" id="monB" aria-haspopup="true" aria-expanded="false" title="Jump to a date">December 2026</button>
       <span class="sp"></span>
-      <span class="pchips" id="pchips"></span>
-      <span class="stat" id="stat">Connecting…</span>
       <button class="btn" id="undo" disabled hidden aria-label="Undo">↶</button>
       <button class="btn" id="tdy">Today</button>
       <div class="jump" id="jump"><input type="date" id="jumpD" aria-label="Jump to date"><button class="btn pri" id="jumpGo">Go</button></div>
@@ -430,7 +431,7 @@ tbody tr:hover{background:var(--cell)}
     <div class="tabs" role="tablist" aria-label="Side panel">
       <button class="tab" role="tab" data-tab="notes" aria-selected="false">Notes</button>
       <button class="tab" role="tab" data-tab="projects" aria-selected="true">Projects<small id="liveN"></small></button>
-      <span class="sp"></span><span class="zm" title="Size on this computer only"><button type="button" id="zOut" aria-label="Smaller">−</button><button type="button" id="zVal" title="Reset to 100%">100%</button><button type="button" id="zIn" aria-label="Larger">+</button></span><button class="lnk-btn" id="who" type="button" hidden>Sign out</button>
+      <span class="sp"></span><span class="pchips" id="pchips"></span><span class="stat" id="stat">Connecting…</span><span class="zm" title="Size on this computer only"><button type="button" id="zOut" aria-label="Smaller">−</button><button type="button" id="zVal" title="Reset to 100%">100%</button><button type="button" id="zIn" aria-label="Larger">+</button></span><button class="lnk-btn" id="who" type="button" hidden>Sign out</button>
     </div>
     <div class="page">
       <div class="pane" id="notesPane" hidden><div class="ncal" id="ncal"></div></div>
@@ -620,10 +621,7 @@ function scrollToDate(d,where){const r=$('cal').querySelector(`.row[data-d="${d}
   b.scrollTop=where==='today'?r.offsetTop+r.offsetHeight*2+70-b.clientHeight:r.offsetTop-b.clientHeight/2+r.offsetHeight/2}
 function updateMonth(){const b=$('board'),top=b.scrollTop,bot=top+b.clientHeight-50,mid=(top+bot)/2;let hi=null,lo=null,c=null;
   for(const r of $('cal').children){if(!r.dataset.d)continue;const y0=r.offsetTop,y1=y0+r.offsetHeight;if(y1>top+4&&!hi)hi=r.dataset.d;if(y0<bot-4)lo=r.dataset.d;if(!c&&y1>=mid)c=r.dataset.d}
-  if(!hi||!lo)return;const a=pd(lo),z=pd(hi);let t;
-  if(a.getMonth()===z.getMonth()&&a.getFullYear()===z.getFullYear())t=`${MONL[a.getMonth()]} ${a.getFullYear()}`;
-  else if(a.getFullYear()===z.getFullYear())t=`${MON[a.getMonth()]} – ${MON[z.getMonth()]} ${a.getFullYear()}`;
-  else t=`${MON[a.getMonth()]} ${a.getFullYear()} – ${MON[z.getMonth()]} ${z.getFullYear()}`;
+  if(!hi||!lo)return;const m=pd(c||lo),t=`${MON[m.getMonth()]} ${m.getFullYear()}`;
   if($('monB').textContent!==t)$('monB').textContent=t;$('monB').dataset.d=c||lo}
 function ensure(d){if(d>add(to,-14))to=add(d,42);if(d<add(from,14))from=add(d,-42)}
 function grp(p,occ){
