@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calendar">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>TTT Production Calendar</title>
+<title>Two Three Two</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -417,7 +417,7 @@ tbody tr:hover{background:var(--cell)}
 <main class="app wrap" id="app">
   <section class="col">
     <div class="colhead">
-      <h1>Production Calendar</h1>
+      <h1>Two Three Two</h1>
       <div class="vtabs" role="tablist" aria-label="Calendar view"><button class="vtab" role="tab" data-view="week" aria-selected="true">Week</button><button class="vtab" role="tab" data-view="month" aria-selected="false">Month</button></div>
       <button class="mon-btn" id="monB" aria-haspopup="true" aria-expanded="false" title="Jump to a date">December 2026</button>
       <span class="sp"></span>
@@ -499,7 +499,7 @@ tbody tr:hover{background:var(--cell)}
 <nav class="mtabs" id="mtabs" role="tablist" aria-label="Screens"><button type="button" role="tab" data-mp="week">Week</button><button type="button" role="tab" data-mp="month">Month</button><button type="button" role="tab" data-mp="projects">Projects</button><button type="button" role="tab" data-mp="notes">Notes</button></nav>
 <div id="plyr" aria-hidden="true"></div>
 <div id="gate"><div class="gcard">
-  <h2>Production Calendar</h2><p>Sign in to see the shared board.</p>
+  <h2>Two Three Two</h2><p>Sign in to see the shared board.</p>
   <form id="gForm" hidden>
     <label for="gEmail">Email</label><input id="gEmail" type="email" autocomplete="username" required>
     <label for="gPass">Password</label><input id="gPass" type="password" autocomplete="current-password" required>
@@ -601,7 +601,7 @@ function renderCal(occ){
       `<div class="st${s==='ovr'?' ovr':''}" data-s="${s}" data-d="${d}">${[1,0].map(k=>{const o=occ[d+'|'+s+'|'+k];return `<div class="sl" data-s="${s}" data-d="${d}" data-k="${k}" tabindex="${sel&&!o?0:-1}" aria-label="${esc(n||'Extra stream')} ${lab(d)} ${k?'afternoon':'morning'}">${o?dotHtml(P[o.p],o.i):''}</div>`}).join('')}</div>`).join('');
     const cnt={eod:0,mid:0,am:0},fg={eod:[],mid:[],am:[]};
     const lns=lines.map(([p,k,at])=>{const i=cnt[at]++,pos=at==='eod'?`top:${i*5}px`:at==='mid'?`top:calc(50% + ${i*5}px)`:`bottom:${i*5}px`,dn=false,fo=shown(p)?'':' fo';
-      const fn=noteOf(p,k,d);fg[at].push(`<span class="flag ${k}${dn?' dn':''}${fn?' hn':''}${fo}" data-hp="${esc(p.id)}" data-kind="${k}" data-from="${d}" style="--c:#${hex(p.col)};--t:${txt(p.col)}" title="${esc(p.name)} ${KN[k]}, ${AT[at]}.${fn?' Note: '+esc(fn)+'.':''} Click for a note, drag to move.">${esc(p.name)}</span>`);
+      const fn=noteOf(p,k,d);fg[at].push(`<span class="flag ${k}${dn?' dn':''}${fn?' hn':''}${fo}" data-hp="${esc(p.id)}" data-kind="${k}" data-from="${d}" style="--c:#${hex(p.col)};--t:${txt(p.col)}" ${fn?` title="${esc(fn)}"`:''}>${esc(p.name)}</span>`);
       return `<div class="ln ${k} ${at}${fo}" data-hp="${esc(p.id)}" style="${pos};--c:#${hex(p.col)};${dn?'opacity:.35':''}"></div>`}).join('');
     const flags=`<div class="fl"><div class="t">${fg.eod.join('')}</div><div class="m">${fg.mid.join('')}</div><div class="b">${fg.am.join('')}</div></div>`;
     const dd=pd(d);return `<div data-d="${d}" class="row${rc(d)}"><div class="day"><b>${dd.getDate()}</b><span>${WD[dw]}${dd.getDate()===1?' '+MON[dd.getMonth()]:''}</span></div>${cells}${flags}<div class="lns">${lns}</div></div>`}).join('');
@@ -684,7 +684,7 @@ function renderMonth(){
   const avail=($('mgrid').clientWidth||446)-(MLW+10)-6,ln=Math.min(LANE,avail/Math.max(1,lanes.length)),bw=Math.max(12,Math.min(28,ln-4));
   for(const o of sp){const p=o.p,top=mY(o.d),bot=mY(o.s),ht=Math.max(16,bot-top),x=MLW+10+o.k*ln,st=stOf(p),up=st==='upcoming';
     h+=`<div class="mbar${up?' up':''}${o.est?' est':''}${shown(p)?'':' fo'}" data-hp="${esc(p.id)}" style="--c:#${hex(p.col)};--t:${up?'var(--ink)':txt(p.col)};left:${x}px;top:${top}px;width:${bw}px;height:${ht}px;--L:${ht-18}px;--bw:${bw}px" title="${esc(p.name)}: ${o.est?'start estimated':'starts '+lab(hkS(o.s)[0])}, due ${lab(p.dl)}. Click to open, drag to move, drag an end to change it."><i class="hT"></i><span>${esc(p.name)}</span><i class="hB"></i></div>`;
-    for(const m of p.ms||[]){const n=(p.msNote||{})[m];h+=`<button type="button" class="mdia${n?' hn':''}${shown(p)?'':' fo'}" data-hp="${esc(p.id)}" data-kind="ms" data-from="${m}" style="--c:#${hex(p.col)};left:${x+bw}px;top:${mY(hk(m,(p.msAt||{})[m]||'eod'))}px" title="${esc(p.name)} milestone ${lab(m)}${n?': '+esc(n):''}. Click for its note." aria-label="${esc(p.name)} milestone ${lab(m)}"></button>`}}
+    for(const m of p.ms||[]){const n=(p.msNote||{})[m];h+=`<button type="button" class="mdia${n?' hn':''}${shown(p)?'':' fo'}" data-hp="${esc(p.id)}" data-kind="ms" data-from="${m}" style="--c:#${hex(p.col)};left:${x+bw}px;top:${mY(hk(m,(p.msAt||{})[m]||'eod'))}px" ${n?` title="${esc(n)}"`:''} aria-label="${esc(p.name)} milestone ${lab(m)}"></button>`}}
   const ty=mY(hk(today,'mid'))+MRH/14;h+=`<div class="mtoday" style="left:${MLW+2}px;top:${ty}px"><b>Today</b></div>`;
   $('mgrid').innerHTML=h;$('mgrid').style.minHeight=10+wk.length*(MRH+MG)+'px';
   if(MV.scroll!==false&&!MV.did){MV.did=1;requestAnimationFrame(()=>{$('mboard').scrollTop=ty-$('mboard').clientHeight*0.66})}}
