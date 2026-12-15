@@ -438,7 +438,6 @@ tbody tr:hover{background:var(--cell)}
       <div class="pane" id="projPane"><div class="bar2"><div class="shw" id="shw"></div><button type="button" class="btn go" id="newp" title="New project" aria-label="New project">+ New</button></div><div id="secs"></div>
         <details class="key"><summary>What the marks mean</summary><div class="keyg">
           <div><i class="k-dot"></i><span>4 hours of work; colour is the project, initials the photographer</span></div>
-          <div><i class="k-sd"></i><span>Start date: drag its flag to move it</span></div>
           <div><i class="k-ln"></i><span>Deadline: drag its flag to move it</span></div>
           <div><i class="k-ms"></i><span>Milestone: drag its flag to move it</span></div>
           <div><i class="k-ovr"></i><span>Overflow: extra hours or short tasks</span></div>
@@ -597,7 +596,7 @@ function renderCal(occ){
   const days=[];for(let d=to;d>=from;d=add(d,-1))days.push(d);
   const rows=days.map(d=>{
     const dw=pd(d).getDay(),lines=[];
-    for(const p of Object.values(P)){if(p.sd===d)lines.push([p,'sd',p.sdAt||'mid']);if((p.ms||[]).includes(d))lines.push([p,'ms',(p.msAt||{})[d]||'eod']);if(p.dl===d)lines.push([p,'dl',p.dlAt||'eod'])}
+    for(const p of Object.values(P)){if((p.ms||[]).includes(d))lines.push([p,'ms',(p.msAt||{})[d]||'eod']);if(p.dl===d)lines.push([p,'dl',p.dlAt||'eod'])}
     const cells=S.map(([s,n])=>X[s+'|'+d]?`<div class="st off" data-s="${s}" data-d="${d}" title="${esc(n||'Stream')} unavailable. Click to make available again."></div>`:
       `<div class="st${s==='ovr'?' ovr':''}" data-s="${s}" data-d="${d}">${[1,0].map(k=>{const o=occ[d+'|'+s+'|'+k];return `<div class="sl" data-s="${s}" data-d="${d}" data-k="${k}" tabindex="${sel&&!o?0:-1}" aria-label="${esc(n||'Extra stream')} ${lab(d)} ${k?'afternoon':'morning'}">${o?dotHtml(P[o.p],o.i):''}</div>`}).join('')}</div>`).join('');
     const cnt={eod:0,mid:0,am:0},fg={eod:[],mid:[],am:[]};
