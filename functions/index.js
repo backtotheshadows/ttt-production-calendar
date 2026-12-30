@@ -307,3 +307,39 @@ exports.syncNow = onRequest({secrets: [TOKEN]}, async (req, res) => {
   if (!C.syncKey || req.query.key !== C.syncKey) { res.status(403).send('no'); return; }
   try { res.json(await syncAll()); } catch (e) { res.status(500).send(e.message); }
 });
+
+// Airtable automations ping this when a Board field changes there, so the Board updates
+// right away instead of at the next 3-minute check. POST {"rec": ["rec…"]} with project ids.
+// No key (the repo is public): it only re-reads Airtable for already-linked projects, so the
+// worst a stranger can do is spend API calls, which the hourly cap below limits. New projects,
+// renames and deleted dates are still picked up by the 3-minute check.
+exports.pingAirtable = onRequest({secrets: [TOKEN], cors: false}, async (req, res) => {
+  const ids = [...new Set([].concat((req.body && req.body.rec) || req.query.rec || []))]
+    .filter(x => typeof x === 'string' && /^rec[A-Za-z0-9]{1,20}$/.test(x)).slice(0, 5);
+  if (!ids.length) { res.status(400).send('no record'); return; }
+  const capRef = db.doc('sync/_ping'), hour = Math.floor(Date.now() / 36e5);
+  const ok = await db.runTransaction(async t => {
+    const d = (await t.get(capRef)).data() || {}, n = d.hour === hour ? d.n || 0 : 0;
+    if (n >= (C.pingPerHour || 400)) return false;
+    t.set(capRef, {hour, n: n + 1}); return true;
+  });
+  if (!ok) { res.status(429).send('busy'); return; }
+  const linked = [];
+  for (const id of ids) { const s = (await db.doc('sync/' + id).get()).data(); if (s && s.doc && s.base) linked.push([id, s.doc]); }
+  if (!linked.length) { res.json({r: 'not linked'}); return; }
+  try {
+    const S = await schema();
+    const {projects, byProj} = await boardRecords(S, linked.map(x => x[0]));
+    const out = {};
+    for (const [id, doc] of linked) {
+      const rec = projects.find(r => r.id === id);
+      if (!rec) {   // left the Board's statuses: hide it, keep its circles
+        const ref = db.doc('projects/' + doc), d = await ref.get();
+        if (d.exists && !d.data().gone) await ref.update({gone: true});
+        out[id] = 'hidden'; continue;
+      }
+      out[id] = (await locked(id, () => reconcile(rec, byProj[id] || [], {}), 4)).r;
+    }
+    logger.info('ping', out); res.json(out);
+  } catch (e) { logger.error('ping', e.message); res.status(500).send(e.message); }
+});
