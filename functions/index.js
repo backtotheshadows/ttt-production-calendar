@@ -242,7 +242,7 @@ async function boardRecords(S, recIds) {
   if (pn && hide.length) live = `AND(NOT(OR(${hide.join(',')})),OR(${live}))`;
   const live0 = C.testPrefix ? `AND(LEFT({${S.name(C.f.name)}},${C.testPrefix.length})='${C.testPrefix}',OR(${live}))` : `OR(${live})`;
   const projects = await listAll(C.t.proj, recIds ? `AND(OR(${recIds.map(r => `RECORD_ID()='${r}'`).join(',')}),OR(${live}))` : live0, pf);
-  const dates = await listAll(C.t.dates, `AND({${board}}='B',{${proj}}!='')`, df);
+  const dates = await listAll(C.t.dates, `AND(OR({${board}}='B',{${board}}='AB'),{${proj}}!='')`, df);
   const byProj = {};
   for (const d of dates) for (const pid of d.fields[C.f.dProj] || []) (byProj[pid] = byProj[pid] || []).push(d);
   return {projects, byProj};
