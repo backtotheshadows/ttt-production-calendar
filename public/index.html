@@ -803,7 +803,7 @@ function openProject(id){
   $('fDl').value=p.dl||'';$('fDlAt').value=p.dlAt||'eod';$('fDlN').value=p.dlNote||'';$('fNote').value=p.note||'';
   msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',l:(p.msLabel||{})[d]||'',n:(p.msNote||{})[d]||'',r:(p.msRec||{})[d]||''}));msRowsRender();
   const r=document.querySelector(`#pal input[value="${hex(p.col)}"]`)||document.querySelector('#pal input');r.checked=true;palv();setPeCol();$('colD').open=false;
-  $('pDel').hidden=true;$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
+  $('pDel').hidden=!id||!!p.at;$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
 }
 
 // Size on this computer only (each person's screen differs, e.g. inside the Airtable extension).
