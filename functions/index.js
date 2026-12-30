@@ -18,7 +18,7 @@ const TZ = 'America/New_York';
 async function at(path, opt = {}) {
   for (let i = 0; ; i++) {
     const r = await fetch('https://api.airtable.com/v0/' + path, {
-      ...opt, headers: {Authorization: 'Bearer ' + TOKEN.value(), 'Content-Type': 'application/json'}});
+      ...opt, headers: {Authorization: 'Bearer ' + TOKEN.value().trim(), 'Content-Type': 'application/json'}});
     if (r.status === 429 && i < 4) { await new Promise(s => setTimeout(s, 1500 * (i + 1))); continue; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(`Airtable ${r.status} ${path.split('?')[0]}: ${JSON.stringify(j.error || j)}`);
