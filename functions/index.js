@@ -232,7 +232,9 @@ async function boardRecords(S, recIds) {
   const live = Object.keys(ST_IN).map(s => `{${st}}='${s}'`).join(',');
   const pf = [C.f.name, C.f.ini, C.f.status, C.f.color, C.f.notes, C.f.hours].filter(Boolean);
   const df = [C.f.dKind, C.f.dDate, C.f.dTime, C.f.dLabel, C.f.dNote, C.f.dProj];
-  const projects = await listAll(C.t.proj, recIds ? `AND(OR(${recIds.map(r => `RECORD_ID()='${r}'`).join(',')}),OR(${live}))` : `OR(${live})`, pf);
+  const only = (C.testOnly || []).map(r => `RECORD_ID()='${r}'`);
+  const live0 = only.length ? `AND(OR(${only.join(',')}),OR(${live}))` : `OR(${live})`;
+  const projects = await listAll(C.t.proj, recIds ? `AND(OR(${recIds.map(r => `RECORD_ID()='${r}'`).join(',')}),OR(${live}))` : live0, pf);
   const dates = await listAll(C.t.dates, `AND({${board}}='B',{${proj}}!='')`, df);
   const byProj = {};
   for (const d of dates) for (const pid of d.fields[C.f.dProj] || []) (byProj[pid] = byProj[pid] || []).push(d);

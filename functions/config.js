@@ -18,6 +18,8 @@ module.exports = {
   // 'merge' keeps every Airtable date and adds Board dates Airtable lacks (Airtable's start/deadline win);
   // 'airtable' takes Airtable's dates only; 'board' makes Airtable match the Board (deletes Airtable B dates).
   firstLinkDates: 'merge',
+  // Test mode: only these Airtable project record ids sync. Empty list = all projects.
+  testOnly: ['recxSr4OnPemcSxbN'], // "99999  test 2"
   // Every 3 minutes from 7 AM to 11 PM New York time: about 25k of the plan's 100k Airtable calls a month.
   // Board edits don't wait for this; they go to Airtable within seconds.
   schedule: '*/3 7-22 * * *',
