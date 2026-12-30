@@ -231,11 +231,6 @@ dialog.pop textarea:focus{outline:none;border-color:var(--acc)}
 .pst.cl{background-color:color-mix(in srgb,var(--gold) 22%,var(--cell));border-color:color-mix(in srgb,var(--gold) 55%,var(--cell))}
 
 .empty{color:var(--mut);font-size:12px;margin:14px 0}
-details.key{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px;font-size:11px;color:var(--mut)}
-details.key summary{cursor:pointer;font-weight:600}
-.keyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;margin-top:8px}
-.keyg>div{display:flex;align-items:center;gap:8px}
-.keyg i{flex:none;display:block}
 .k-dot{width:14px;height:14px;border-radius:50%;background:var(--rule2)}
 .k-ln{width:22px;border-top:3px solid var(--ink)}
 .k-ms{width:22px;border-top:3px dashed var(--ink)}
@@ -437,15 +432,6 @@ tbody tr:hover{background:var(--cell)}
     <div class="page">
       <div class="pane" id="notesPane" hidden><div class="ncal" id="ncal"></div></div>
       <div class="pane" id="projPane"><div class="bar2"><div class="shw" id="shw"></div></div><div id="secs"></div>
-        <details class="key"><summary>What the marks mean</summary><div class="keyg">
-          <div><i class="k-dot"></i><span>4 hours of work; colour is the project, initials the photographer</span></div>
-          <div><i class="k-ln"></i><span>Deadline: drag its flag to move it</span></div>
-          <div><i class="k-ms"></i><span>Milestone: drag its flag to move it</span></div>
-          <div><i class="k-ovr"></i><span>Overflow: extra hours or short tasks</span></div>
-          <div><i class="k-off"></i><span>Unavailable</span></div>
-          <div><i class="k-stale"></i><span>Past and not marked done</span></div>
-          <div><i class="k-late"></i><span>After the deadline</span></div>
-        </div></details>
         <p class="smp" id="smp"></p>
       </div>
     </div>
