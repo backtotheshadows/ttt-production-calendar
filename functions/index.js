@@ -235,9 +235,11 @@ async function locked(id, fn, tries = 1) {
 // ---------- entry points ----------
 async function boardRecords(S, recIds) {
   const st = S.name(C.f.status), board = S.name(C.f.dBoard), proj = S.name(C.f.dProj);
-  const live = Object.keys(ST_IN).map(s => `{${st}}='${s}'`).join(',');
+  let live = Object.keys(ST_IN).map(s => `{${st}}='${s}'`).join(',');
   const pf = [C.f.name, C.f.ini, C.f.status, C.f.color, C.f.notes, C.f.hours].filter(Boolean);
   const df = [C.f.dKind, C.f.dDate, C.f.dTime, C.f.dLabel, C.f.dNote, C.f.dProj];
+  const pn = C.f.prod && S.name(C.f.prod), hide = (C.hideProduction || []).map(n => `{${pn}}='${n.replace(/'/g, "\\'")}'`);
+  if (pn && hide.length) live = `AND(NOT(OR(${hide.join(',')})),OR(${live}))`;
   const live0 = C.testPrefix ? `AND(LEFT({${S.name(C.f.name)}},${C.testPrefix.length})='${C.testPrefix}',OR(${live}))` : `OR(${live})`;
   const projects = await listAll(C.t.proj, recIds ? `AND(OR(${recIds.map(r => `RECORD_ID()='${r}'`).join(',')}),OR(${live}))` : live0, pf);
   const dates = await listAll(C.t.dates, `AND({${board}}='B',{${proj}}!='')`, df);

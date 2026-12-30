@@ -7,6 +7,7 @@ module.exports = {
     name: 'fldCZFh11puyNA86F',     // Name Formula (read-only on the Board)
     ini: 'fldk6aPL6n0BTukyE',      // Initials new, from Photographer (read-only on the Board)
     status: 'fldYtk9DIDlXxKnrK',   // Retouching Status
+    prod: 'fldjFidUu8qoBkBOs',     // Production Status
     color: 'fldKBG34n4DR0y7sh',    // Project Color
     notes: 'fldJ6OETYO7mbK4xP',    // Production Notes (Brent is switching it to long text)
     hours: 'fldC5gCCJyfO1sQEY',    // Board hours (number, added for the Board)
@@ -22,6 +23,8 @@ module.exports = {
   firstLinkEnds: 'board',
   // Test mode: only projects whose name starts with this sync. Empty = all projects.
   testPrefix: '',
+  // Same rule as Brent's "Retouchng Status" view: hide these Production Status values.
+  hideProduction: ['Potential', 'Delivered', 'Copy to archive server', 'Ongoing art/ Misc', 'Delete from server', 'Archived', 'Not Awarded/ Cancelled', '_Vacations', 'Declined by 232'],
   // Every 3 minutes from 7 AM to 11 PM New York time: about 25k of the plan's 100k Airtable calls a month.
   // Board edits don't wait for this; they go to Airtable within seconds.
   schedule: '*/3 7-22 * * *',
