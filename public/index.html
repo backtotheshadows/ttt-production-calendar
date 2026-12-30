@@ -273,6 +273,8 @@ dialog.pe{width:740px;padding:20px 22px 18px}
 .pe .pe-name{flex:1;height:40px;font-size:17px;font-weight:600;border-color:transparent;background:none;padding:0 6px;margin-left:-6px}
 .pe input[readonly]{background:none;border-color:transparent;cursor:default;color:var(--ink)}
 .pe .pe-name[readonly]:focus{border-color:transparent}
+.pe .pe-name:not([readonly]){border-color:var(--bad)}
+.pe .pe-name:not([readonly]):focus{border-color:var(--acc);background:var(--cell)}
 .pe .pst{flex:none;width:auto;height:30px;padding:0 26px 0 10px;background-position:calc(100% - 13px) 13px,calc(100% - 9px) 13px}
 .pe-col{position:relative;flex:none}
 .nola{color:var(--bad)}
@@ -803,7 +805,7 @@ function openProject(id){
   $('fDl').value=p.dl||'';$('fDlAt').value=p.dlAt||'eod';$('fDlN').value=p.dlNote||'';$('fNote').value=p.note||'';
   msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',l:(p.msLabel||{})[d]||'',n:(p.msNote||{})[d]||'',r:(p.msRec||{})[d]||''}));msRowsRender();
   const r=document.querySelector(`#pal input[value="${hex(p.col)}"]`)||document.querySelector('#pal input');r.checked=true;palv();setPeCol();$('colD').open=false;
-  $('pDel').hidden=!id||!!p.at;$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
+  $('pDel').hidden=!id||!!p.at;{const fn=$('fName');fn.readOnly=!!p.at;fn.tabIndex=p.at?-1:0;fn.title=p.at?'Rename this project in Airtable':'Type the exact Airtable name to link this project'}$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
 }
 
 // Size on this computer only (each person's screen differs, e.g. inside the Airtable extension).
@@ -849,7 +851,7 @@ $('pf').onsubmit=e=>{
   e.preventDefault();
   const id=editId||('p'+Date.now().toString(36));if(editId)push('p',id);else push('p',id);
   const p=editId?P[id]:{id,c:[]};const isNew=!editId;
-  p.dl=$('fDl').value;p.dlAt=$('fDlAt').value;if(!p.dl){delete p.dl;delete p.dlAt;delete p.dlNote;delete p.dlLabel}p.status=$('fSt').value;
+  if(!p.at&&$('fName').value.trim())p.name=$('fName').value.trim();p.dl=$('fDl').value;p.dlAt=$('fDlAt').value;if(!p.dl){delete p.dl;delete p.dlAt;delete p.dlNote;delete p.dlLabel}p.status=$('fSt').value;
   const ms={};for(const m of readMs())if(m.d)ms[m.d]=m;const md=Object.keys(ms).sort();
   p.ms=md;p.msAt=Object.fromEntries(md.map(d=>[d,ms[d].at]));p.msNote=Object.fromEntries(md.filter(d=>ms[d].n.trim()).map(d=>[d,ms[d].n.trim()]));p.msLabel=Object.fromEntries(md.filter(d=>ms[d].l).map(d=>[d,ms[d].l]));if(p.msRec||md.some(d=>ms[d].r))p.msRec=Object.fromEntries(md.filter(d=>ms[d].r).map(d=>[d,ms[d].r]));
   const opt=(k,v)=>{if(v)p[k]=v;else delete p[k]};
