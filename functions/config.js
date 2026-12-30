@@ -21,7 +21,7 @@ module.exports = {
   // In 'merge', when both sides have a different start or deadline: 'board' or 'airtable' wins.
   firstLinkEnds: 'board',
   // Test mode: only projects whose name starts with this sync. Empty = all projects.
-  testPrefix: '99999',
+  testPrefix: '',
   // Every 3 minutes from 7 AM to 11 PM New York time: about 25k of the plan's 100k Airtable calls a month.
   // Board edits don't wait for this; they go to Airtable within seconds.
   schedule: '*/3 7-22 * * *',
