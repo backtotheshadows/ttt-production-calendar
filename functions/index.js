@@ -96,7 +96,7 @@ function fromAirtable(rec, dates, S) {
   return v;
 }
 function fromBoard(p) {
-  const v = {status: boardStatus(p.status), col: (p.col || '').toLowerCase(), hrs: (p.c || []).length * 4, note: (p.note || '').trim()};
+  const v = {status: boardStatus(p.status), col: (p.col || '').toLowerCase(), hrs: (p.c || []).length * 4 || null, note: (p.note || '').trim()};
   const ds = [];
   if (p.sd) ds.push({rec: p.sdRec || null, k: 'sd', d: p.sd, at: p.sdAt || 'mid', l: clean(p.sdLabel), n: clean(p.sdNote)});
   for (const d of p.ms || []) ds.push({rec: (p.msRec || {})[d] || null, k: 'ms', d, at: (p.msAt || {})[d] || 'eod', l: clean((p.msLabel || {})[d]), n: clean((p.msNote || {})[d])});
@@ -148,7 +148,7 @@ async function reconcile(rec, dates, opt) {
     else val = a[f];
     if (f === 'status' && !val) val = b ? b.status : 'upcoming';
     v[f] = val;
-    if (val !== a[f] && val != null) pushRec[f] = val;
+    if (val !== a[f] && (val != null || f === 'hrs' || f === 'note')) pushRec[f] = val;
   }
 
   // Dates: matched by Airtable record id.
@@ -188,7 +188,7 @@ async function reconcile(rec, dates, opt) {
     if (pushRec.status) fields[C.f.status] = ST_OUT[pushRec.status];
     if (pushRec.col) { const c = hexToCol(pushRec.col), ch = c && S.choices(C.f.color).find(x => x.color === c); if (ch) fields[C.f.color] = ch.name; }
     if ('note' in pushRec) fields[C.f.notes] = pushRec.note;
-    if ('hrs' in pushRec) fields[C.f.hours] = pushRec.hrs;
+    if ('hrs' in pushRec) fields[C.f.hours] = pushRec.hrs == null ? null : pushRec.hrs;
     if (Object.keys(fields).length) await write(C.t.proj, 'PATCH', [{id: rec.id, fields}]);
   }
   const labelName = l => { if (!l) return null; const ch = S.choices(C.f.dLabel).find(x => key(x.name) === key(l)); return ch ? ch.name : null; };
@@ -248,11 +248,20 @@ async function boardRecords(S, recIds) {
 
 async function syncAll() {
   const S = await schema();
-  const {projects, byProj} = await boardRecords(S);
+  let {projects, byProj} = await boardRecords(S);
   const docs = await db.collection('projects').get(), states = await db.collection('sync').get();
   const linked = new Set(states.docs.map(d => d.data().doc));
   const byName = {};
   for (const d of docs.docs) if (!linked.has(d.id) && !d.data().at) byName[key(d.data().name)] = d.id;
+  // Old delivered jobs stay off the Board: a Delivered project shows only if it has B dates
+  // or was already on the Board before the link.
+  const stDoc = Object.fromEntries(states.docs.map(d => [d.id, d.data().doc]));
+  const delivered = ST_OUT.delivered;
+  const keep = r => r.fields[C.f.status] !== delivered || (byProj[r.id] || []).length ||
+    (stDoc[r.id] && stDoc[r.id] !== r.id) || byName[key(r.fields[C.f.name])];
+  // Undo the 0 hours an earlier version wrote onto those old jobs.
+  if (C.f.hours) await write(C.t.proj, 'PATCH', projects.filter(r => !keep(r) && r.fields[C.f.hours] === 0).map(r => ({id: r.id, fields: {[C.f.hours]: null}})));
+  projects = projects.filter(keep);
   const seen = new Set(), done = new Set(), errors = [], conflicts = [];
   for (const rec of projects) {
     seen.add(rec.id);
