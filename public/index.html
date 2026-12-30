@@ -472,13 +472,13 @@ tbody tr:hover{background:var(--cell)}
   </div>
   <div class="pe-meta">
     <label>Photographer <input id="fIni" readonly tabindex="-1" title="Set the photographer in Airtable"></label>
-    <label>Hours <input id="fHrs" type="number" min="4" step="4" required></label><small>4 hours per circle</small>
+    <label>Hours <input id="fHrs" type="number" min="0" step="4"></label><small>4 hours per circle</small>
   </div>
   <span class="pe-sec">Dates</span>
   <div class="drow"><i class="lk sd"></i><b>Start</b><input id="fSd" type="date" aria-label="Start date"><select id="fSdAt" aria-label="Start time"><option value="eod">End of day</option><option value="mid">Midday</option></select><select class="dlb" id="fSdL" aria-label="Start label"></select><input id="fSdN" placeholder="Note" aria-label="Start note"><button type="button" class="rmx" id="fSdX" title="Clear start date" aria-label="Clear start date">×</button></div>
   <div id="msRows"></div>
   <button type="button" class="addms" id="fMsAdd">+ Add milestone</button>
-  <div class="drow"><i class="lk dl"></i><b>Deadline</b><input id="fDl" type="date" required aria-label="Deadline"><select id="fDlAt" aria-label="Deadline time"><option value="eod">End of day</option><option value="mid">Midday</option></select><select class="dlb" id="fDlL" aria-label="Deadline label"></select><input id="fDlN" placeholder="Note" aria-label="Deadline note"><span></span></div>
+  <div class="drow"><i class="lk dl"></i><b>Deadline</b><input id="fDl" type="date" aria-label="Deadline"><select id="fDlAt" aria-label="Deadline time"><option value="eod">End of day</option><option value="mid">Midday</option></select><select class="dlb" id="fDlL" aria-label="Deadline label"></select><input id="fDlN" placeholder="Note" aria-label="Deadline note"><span></span></div>
   <label class="pe-sec" for="fNote">Project note</label>
   <textarea id="fNote" rows="2" placeholder="Anything worth remembering about this project"></textarea>
   <div class="acts"><button type="button" class="btn del" id="pDel" hidden>Delete</button><button type="button" class="btn" id="pCan">Cancel</button><button class="btn pri" id="pSave">Save</button></div>
@@ -580,8 +580,8 @@ function doUndo(){const u=undo.pop();if(!u)return;if(u.kind==='p'){if(u.v){P[u.i
 function occMap(){const o={};for(const p of Object.values(P))(p.c||[]).forEach((c,i)=>{if(c.at)o[c.at.d+'|'+c.at.s+'|'+c.at.k]={p:p.id,i}});return o}
 const AT={eod:'end of day',mid:'midday',am:'morning'};
 const before=(d,k,dl,at)=>d<dl||(d===dl&&at!=='am'&&(at!=='mid'||k===0));
-const isLate=(p,c)=>!!(c.at&&!c.done&&!before(c.at.d,c.at.k,p.dl,p.dlAt||'eod'));
-function freeBefore(p,occ){const f={me:0,fl:0,ovr:0};for(let d=today;d<=p.dl;d=add(d,1))for(const[s]of S){if(X[s+'|'+d])continue;for(const k of[0,1])if(before(d,k,p.dl,p.dlAt||'eod')&&!occ[d+'|'+s+'|'+k])f[s==='me'?'me':s==='ovr'?'ovr':'fl']++}return f}
+const isLate=(p,c)=>!!(p.dl&&c.at&&!c.done&&!before(c.at.d,c.at.k,p.dl,p.dlAt||'eod'));
+function freeBefore(p,occ){const f={me:0,fl:0,ovr:0};if(!p.dl)return{me:999,fl:999,ovr:999};for(let d=today;d<=p.dl;d=add(d,1))for(const[s]of S){if(X[s+'|'+d])continue;for(const k of[0,1])if(before(d,k,p.dl,p.dlAt||'eod')&&!occ[d+'|'+s+'|'+k])f[s==='me'?'me':s==='ovr'?'ovr':'fl']++}return f}
 function dotHtml(p,i){const c=p.c[i],late=isLate(p,c),stale=!!(c.at&&!c.done&&c.at.d<today),on=sel&&sel.p===p.id&&sel.i===i,arm=!!(c.at&&armed&&armed.p===p.id&&armed.i===i);
   return `<button class="dot${c.done?' done':''}${late?' late':stale?' stale':''}${on?' sel':''}${shown(p)?'':' fo'}${arm?' armed':''}" draggable="true" data-p="${esc(p.id)}" data-i="${i}" style="--c:#${hex(p.col)};--t:${txt(p.col)}" title="${esc(p.name)}" aria-label="${esc(p.name)} block ${i+1}">${esc(p.ini)}${arm?xdelHtml(p.id,i)+(isPhone()?`<span class="xdone" data-xdone="${esc(p.id)}|${i}" role="button" aria-label="${c.done?'Mark not done':'Mark done'}" title="${c.done?'Mark not done':'Mark done'}">${c.done?'↺':'✓'}</span>`:''):''}</button>`}
 const xdelHtml=(pid,i)=>`<span class="xdel" data-xdel="${esc(pid)}|${i}" role="button" aria-label="Delete this circle" title="Delete this circle">×</span>`;
@@ -633,13 +633,13 @@ function grp(p,occ){
       n<=f.me?'':n<=f.me+f.fl?`<span class="fit warn">Needs freelancers</span>`:
       n<=f.me+f.fl+f.ovr?`<span class="fit warn">Needs freelancers and overflow</span>`:`<span class="fit bad">Won't fit before the deadline</span>`}
   const st0=p.sd?`Start ${lab(p.sd)}${p.sdAt&&p.sdAt!=='mid'?', '+AT[p.sdAt]:''}${p.sdNote?` (${esc(p.sdNote)})`:''}`:'';
-  const due=`${open?'Due':'Was due'} ${lab(p.dl)}${p.dlAt&&p.dlAt!=='eod'?', '+AT[p.dlAt]:''}${p.dlNote?` (${esc(p.dlNote)})`:''}`;
+  const due=!p.dl?'No deadline yet':`${open?'Due':'Was due'} ${lab(p.dl)}${p.dlAt&&p.dlAt!=='eod'?', '+AT[p.dlAt]:''}${p.dlNote?` (${esc(p.dlNote)})`:''}`;
   const sel=`<select class="pst${s==='client'?' cl':''}" data-pst="${esc(p.id)}" aria-label="Status of ${esc(p.name)}">${ST.map(([v,l])=>`<option value="${v}"${v===s?' selected':''}>${l}</option>`).join('')}</select>`;
   const ms=(p.ms||[]).map(d=>lab(d)+((p.msAt||{})[d]&&p.msAt[d]!=='eod'?', '+AT[p.msAt[d]]:'')+((p.msNote||{})[d]?` (${esc(p.msNote[d])})`:'')),est='',x0=open?`<span class="est" title="Revise the estimate"><button type="button" data-est="-1" data-id="${esc(p.id)}" aria-label="Remove a circle from ${esc(p.name)}"${idx.length?'':' disabled'}>−</button><i></i><button type="button" data-est="1" data-id="${esc(p.id)}" aria-label="Add a circle to ${esc(p.name)}">+</button></span>`:'';
   return `<div class="grp${s==='client'?' atc':''}${open?'':' past'}" data-hp="${esc(p.id)}"><div class="gh"><span class="sw" style="--c:#${hex(p.col)}"></span><b data-edit="${esc(p.id)}" title="Edit ${esc(p.name)}">${esc(p.name)}</b>${sel}</div><div class="sub">${st0?`<span>${st0}</span><span>·</span>`:''}<span>${due}</span>${ms.length?`<span>·</span><span>Milestone${ms.length>1?'s':''} ${ms.join('; ')}</span>`:''}${fit?'<span>·</span>'+fit:''}</div>${p.note?`<div class="pnote">${esc(p.note)}</div>`:''}${open?`<div class="dots">${idx.map(i=>`<span class="dw">${dotHtml(p,i)}<span class="rmc" data-rmc="${esc(p.id)}|${i}" title="Remove this circle" role="button" aria-label="Remove this circle">×</span></span>`).join('')}<button type="button" class="addc" data-est="1" data-id="${esc(p.id)}" title="Add a circle (4 hours)" aria-label="Add a circle to ${esc(p.name)}">+</button></div>`:''}</div>`}
 function renderSecs(occ){
   const ps=Object.values(P);
-  const html=ST.map(([k,l])=>{const L=ps.filter(p=>stOf(p)===k).sort((a,b)=>(a.dl<b.dl?-1:1)*(['upcoming','live','client'].includes(k)?1:-1));
+  const html=ST.map(([k,l])=>{const L=ps.filter(p=>stOf(p)===k).sort((a,b)=>((a.dl||'9')<(b.dl||'9')?-1:1)*(['upcoming','live','client'].includes(k)?1:-1));
     let body=L.map(p=>grp(p,occ)).join('');
     if(!L.length)body=k==='live'&&loaded&&!ps.length&&mode==='db'?'<p class="none">This shared board is empty. <button class="btn pri" id="seed">Load the sample board</button></p>':'<p class="none">None</p>';
     return `<section class="sec${shut[k]?' shut':''}"><button type="button" class="sech" data-tog="${k}" aria-expanded="${!shut[k]}"><span class="chev"></span>${l}<small>${L.length||''}</small></button><div class="secb">${body}</div></section>`}).join('');
@@ -708,8 +708,8 @@ document.addEventListener('pointerup',()=>{if(!bd)return;const o=bd;bd=null;docu
   if(o.mode==='top'){[p.dl,p.dlAt]=hkS(Math.max(o.s+1,o.d+dl))}
   else if(o.mode==='bot'){[p.sd,p.sdAt]=hkS(Math.min(o.d-1,o.s+dl))}
   else{[p.dl,p.dlAt]=hkS(o.d+dl);if(!o.est)[p.sd,p.sdAt]=hkS(o.s+dl);
-    const ms=[],mat={},mn={},ml={};for(const m of p.ms||[]){const[nd,na]=hkS(hk(m,(p.msAt||{})[m]||'eod')+dl);ms.push(nd);mat[nd]=na;if((p.msNote||{})[m]!=null)mn[nd]=p.msNote[m];if((p.msLabel||{})[m]!=null)ml[nd]=p.msLabel[m]}
-    p.ms=ms.sort();p.msAt=mat;p.msNote=mn;p.msLabel=ml}
+    const ms=[],mat={},mn={},ml={},mr={};for(const m of p.ms||[]){const[nd,na]=hkS(hk(m,(p.msAt||{})[m]||'eod')+dl);ms.push(nd);mat[nd]=na;if((p.msNote||{})[m]!=null)mn[nd]=p.msNote[m];if((p.msLabel||{})[m]!=null)ml[nd]=p.msLabel[m];if((p.msRec||{})[m]!=null)mr[nd]=p.msRec[m]}
+    p.ms=ms.sort();p.msAt=mat;p.msNote=mn;p.msLabel=ml;if(p.msRec)p.msRec=mr}
   saveP(p);render()});
 document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);return}
   const m=e.target.closest('.mdia');if(m)openFlagNote(m.dataset.hp,'ms',m.dataset.from)});
@@ -804,8 +804,8 @@ $('pal').addEventListener('change',()=>{palv();setPeCol();$('colD').open=false})
 let LBL=['Shoot date','Edit In','Photographer round','Round 1','Round 2','Round 3','Round 4','Cover or prio due date','Client feedback','Due Date','Other'];
 const LBO=v=>`<option value="">No label</option>`+[...LBL,...(v&&!LBL.includes(v)?[v]:[])].map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 const ATO=v=>`<option value="eod"${v==='eod'?' selected':''}>End of day</option><option value="mid"${v==='mid'?' selected':''}>Midday</option>`;
-function readMs(){return [...$('msRows').children].map(r=>({d:r.querySelector('.mD').value,at:r.querySelector('.mA').value,l:r.querySelector('.dlb').value,n:r.querySelector('.mN').value}))}
-function msRowsRender(){$('msRows').innerHTML=msList.map((m,i)=>`<div class="drow"><i class="lk ms"></i><b>Milestone</b><input class="mD" type="date" value="${esc(m.d)}" aria-label="Milestone date"><select class="mA" aria-label="Milestone time">${ATO(m.at||'eod')}</select><select class="dlb" aria-label="Milestone label">${LBO(m.l||'')}</select><input class="mN" value="${esc(m.n||'')}" placeholder="Note" aria-label="Milestone note"><button type="button" class="rmx" data-rmms="${i}" title="Remove this milestone" aria-label="Remove this milestone">×</button></div>`).join('')}
+function readMs(){return [...$('msRows').children].map(r=>({d:r.querySelector('.mD').value,at:r.querySelector('.mA').value,l:r.querySelector('.dlb').value,n:r.querySelector('.mN').value,r:r.dataset.rec||''}))}
+function msRowsRender(){$('msRows').innerHTML=msList.map((m,i)=>`<div class="drow" data-rec="${esc(m.r||'')}"><i class="lk ms"></i><b>Milestone</b><input class="mD" type="date" value="${esc(m.d)}" aria-label="Milestone date"><select class="mA" aria-label="Milestone time">${ATO(m.at||'eod')}</select><select class="dlb" aria-label="Milestone label">${LBO(m.l||'')}</select><input class="mN" value="${esc(m.n||'')}" placeholder="Note" aria-label="Milestone note"><button type="button" class="rmx" data-rmms="${i}" title="Remove this milestone" aria-label="Remove this milestone">×</button></div>`).join('')}
 $('msRows').onclick=e=>{const b=e.target.closest('[data-rmms]');if(b){msList=readMs();msList.splice(+b.dataset.rmms,1);msRowsRender()}};
 $('fMsAdd').onclick=()=>{msList=readMs();msList.push({d:'',at:'eod',l:'',n:''});msRowsRender();const L=$('msRows').querySelectorAll('.mD');L[L.length-1].focus()};
 $('fSdX').onclick=()=>{$('fSd').value='';$('fSdN').value='';$('fSdAt').value='mid';$('fSdL').innerHTML=LBO('')};
@@ -813,8 +813,8 @@ function openProject(id){
   editId=id;const p=id?P[id]:{name:'',ini:'',col:'b9adf9',dl:add(today,7),ms:[],status:'upcoming',c:[{},{},{},{}]};
   $('pdT').textContent=id?'Edit project':'New project';$('fName').value=p.name;$('fIni').value=p.ini;$('fHrs').value=p.c.length*4;$('fSt').value=stOf(p);
   $('fSd').value=p.sd||'';$('fSdAt').value=p.sdAt||'mid';$('fSdN').value=p.sdNote||'';$('fSdL').innerHTML=LBO(p.sdLabel||'');$('fDlL').innerHTML=LBO(p.dlLabel||'');
-  $('fDl').value=p.dl;$('fDlAt').value=p.dlAt||'eod';$('fDlN').value=p.dlNote||'';$('fNote').value=p.note||'';
-  msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',l:(p.msLabel||{})[d]||'',n:(p.msNote||{})[d]||''}));msRowsRender();
+  $('fDl').value=p.dl||'';$('fDlAt').value=p.dlAt||'eod';$('fDlN').value=p.dlNote||'';$('fNote').value=p.note||'';
+  msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',l:(p.msLabel||{})[d]||'',n:(p.msNote||{})[d]||'',r:(p.msRec||{})[d]||''}));msRowsRender();
   const r=document.querySelector(`#pal input[value="${hex(p.col)}"]`)||document.querySelector('#pal input');r.checked=true;palv();setPeCol();$('colD').open=false;
   $('pDel').hidden=true;$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
 }
@@ -838,7 +838,8 @@ document.addEventListener('pointerup',()=>{if(!fd)return;const f=fd;fd=null;docu
   else if(f.kind==='sd'){if(p.sd===d&&(p.sdAt||'mid')===at){undo.pop();return}p.sd=d;p.sdAt=at}
   else{const ms=(p.ms||[]).filter(x=>x!==f.from&&x!==d),mat={...(p.msAt||{})};delete mat[f.from];ms.push(d);ms.sort();mat[d]=at;p.ms=ms;p.msAt=mat;
     const mn={...(p.msNote||{})};if(f.from!==d&&mn[f.from]!=null){mn[d]=mn[f.from];delete mn[f.from]}p.msNote=mn;
-    const ml={...(p.msLabel||{})};if(f.from!==d&&ml[f.from]!=null){ml[d]=ml[f.from];delete ml[f.from]}p.msLabel=ml}
+    const ml={...(p.msLabel||{})};if(f.from!==d&&ml[f.from]!=null){ml[d]=ml[f.from];delete ml[f.from]}p.msLabel=ml;
+    if(p.msRec){const mr={...p.msRec};if(f.from!==d&&mr[f.from]!=null){mr[d]=mr[f.from];delete mr[f.from]}p.msRec=mr}}
   saveP(p);render()});
 let fnKey=null;
 function openFlagNote(pid,kind,d){const p=P[pid];if(!p)return;fnKey={pid,kind,d};const v=noteOf(p,kind,d);
@@ -861,14 +862,14 @@ $('pf').onsubmit=e=>{
   e.preventDefault();
   const id=editId||('p'+Date.now().toString(36));if(editId)push('p',id);else push('p',id);
   const p=editId?P[id]:{id,c:[]};const isNew=!editId;
-  p.dl=$('fDl').value;p.dlAt=$('fDlAt').value;p.status=$('fSt').value;
+  p.dl=$('fDl').value;p.dlAt=$('fDlAt').value;if(!p.dl){delete p.dl;delete p.dlAt;delete p.dlNote;delete p.dlLabel}p.status=$('fSt').value;
   const ms={};for(const m of readMs())if(m.d)ms[m.d]=m;const md=Object.keys(ms).sort();
-  p.ms=md;p.msAt=Object.fromEntries(md.map(d=>[d,ms[d].at]));p.msNote=Object.fromEntries(md.filter(d=>ms[d].n.trim()).map(d=>[d,ms[d].n.trim()]));p.msLabel=Object.fromEntries(md.filter(d=>ms[d].l).map(d=>[d,ms[d].l]));
+  p.ms=md;p.msAt=Object.fromEntries(md.map(d=>[d,ms[d].at]));p.msNote=Object.fromEntries(md.filter(d=>ms[d].n.trim()).map(d=>[d,ms[d].n.trim()]));p.msLabel=Object.fromEntries(md.filter(d=>ms[d].l).map(d=>[d,ms[d].l]));if(p.msRec||md.some(d=>ms[d].r))p.msRec=Object.fromEntries(md.filter(d=>ms[d].r).map(d=>[d,ms[d].r]));
   const opt=(k,v)=>{if(v)p[k]=v;else delete p[k]};
   opt('sd',$('fSd').value);if(p.sd){p.sdAt=$('fSdAt').value;opt('sdNote',$('fSdN').value.trim());opt('sdLabel',$('fSdL').value)}else{delete p.sdAt;delete p.sdNote;delete p.sdLabel}
   opt('dlNote',$('fDlN').value.trim());opt('dlLabel',$('fDlL').value);opt('note',$('fNote').value.trim());
   p.col=(document.querySelector('#pal input:checked')||{}).value||'c4c6cb';
-  const want=Math.max(1,Math.ceil((+$('fHrs').value||4)/4));
+  const want=Math.max(0,Math.ceil((+$('fHrs').value||0)/4));
   while(p.c.length<want)p.c.push({at:null,done:false});
   while(p.c.length>want){let j=p.c.findIndex(c=>!c.at&&!c.done);if(j<0)j=p.c.findIndex(c=>!c.done);if(j<0)j=p.c.length-1;p.c.splice(j,1)}
   if(isNew)p.est0=want;P[id]=p;saveP(p);$('pd').close();sel=null;render();
@@ -955,7 +956,7 @@ loadLocal();if(Z!==1)document.documentElement.style.zoom=Z;$('zVal').textContent
   mode='db';status('Connecting to the shared board…');
   const tm=setTimeout(()=>{if(!loaded)status('Still connecting to the shared board…')},10000);
   db.collection('projects').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;clearTimeout(tm);
-    const first=!loaded;loaded=true;P={};s.docs.forEach(x=>{P[x.id]={...clone(x.data()),id:x.id}});isSample=false;
+    const first=!loaded;loaded=true;P={};s.docs.forEach(x=>{const v=x.data();if(!v.gone)P[x.id]={...clone(v),id:x.id}});isSample=false;
     if(sel&&!P[sel.p])sel=null;status('Shared board, saved for everyone');render()},err=>status('Shared board unavailable: '+(err.message||err)));
   db.doc('board/notes').onSnapshot(s=>{N=s.exists?clone(s.data().m||{}):{};render()},()=>{});
   db.doc('board/names').onSnapshot(s=>{if(s.exists){setNames(s.data().m);render()}},()=>{});

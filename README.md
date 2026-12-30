@@ -39,3 +39,21 @@ Also add the subdomain under **Authentication > Settings > Authorized domains** 
 ## Hosting elsewhere instead
 
 The `public/` folder is a plain static site. You can upload it to any web host; you still need step 6 and `firebase deploy --only firestore:rules` for the security rules, and the host's domain must be in Authorized domains.
+
+## Airtable sync (functions/)
+
+Two-way sync between The Board and the Airtable base "Two Three Two 2027". Projects are created in
+Airtable only; the Board edits status, colour, notes, hours and B dates. Settings and field ids are in
+`functions/config.js`. Runs on Firebase Functions (Blaze plan); the Airtable token lives in Secret Manager.
+
+- `pushBoard`: a Board edit to a shared field goes to Airtable within seconds.
+- `pullAirtable`: every 3 minutes, 7 AM to 11 PM New York time, Airtable changes come to the Board.
+- `syncNow`: manual run, `GET .../syncNow?key=<SYNC_KEY>`.
+
+First-time setup, from this folder on the Mac:
+
+    npx -y firebase-tools@latest functions:secrets:set AIRTABLE_TOKEN
+    cd functions && npm install && cd ..
+    npx -y firebase-tools@latest deploy --only functions
+
+Function changes are deployed this way (GitHub only publishes the site).
