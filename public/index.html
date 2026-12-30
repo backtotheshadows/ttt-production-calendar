@@ -269,15 +269,15 @@ input,textarea,select{font:13px Inter,sans-serif;width:100%;padding:8px 10px;bor
 .chip{border:1px solid var(--rule);border-radius:99px;padding:2px 4px 2px 10px;font-size:12px;display:flex;gap:4px;align-items:center}
 .chip button{border:0;background:none;width:24px;height:24px}
 .acts{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
-dialog.pe{width:620px;padding:20px 22px 18px}
+dialog.pe{width:740px;padding:20px 22px 18px}
 .pe input,.pe select,.pe textarea{background-color:var(--cell);height:32px;padding:0 9px;font-size:12.5px;border-radius:8px}
 .pe textarea{height:auto;padding:8px 9px;resize:vertical;line-height:1.4}
 .pe input:focus,.pe select:focus,.pe textarea:focus{outline:none;border-color:var(--acc)}
 .pe-over{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
 .pe-head{display:flex;align-items:center;gap:10px}
 .pe .pe-name{flex:1;height:40px;font-size:17px;font-weight:600;border-color:transparent;background:none;padding:0 6px;margin-left:-6px}
-.pe .pe-name:hover{border-color:var(--rule)}
-.pe .pe-name:focus{border-color:var(--acc);background:var(--cell)}
+.pe input[readonly]{background:none;border-color:transparent;cursor:default;color:var(--ink)}
+.pe .pe-name[readonly]:focus{border-color:transparent}
 .pe .pst{flex:none;width:auto;height:30px;padding:0 26px 0 10px;background-position:calc(100% - 13px) 13px,calc(100% - 9px) 13px}
 .pe-col{position:relative;flex:none}
 .pe-col summary{list-style:none;width:28px;height:28px;border-radius:50%;background:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 72%,#000);cursor:pointer}
@@ -287,10 +287,11 @@ dialog.pe{width:620px;padding:20px 22px 18px}
 .pe-meta{display:flex;gap:18px;margin:10px 0 4px;padding:0 0 14px;border-bottom:1px solid var(--rule)}
 .pe-meta label{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;color:var(--mut)}
 .pe-meta input{width:64px}
+.pe-meta input[readonly]{width:44px;padding:0;font-weight:600}
 .pe-meta small{font-size:11px;color:var(--mut);align-self:center;margin-left:-10px}
 .pe-sec{display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
 form label.pe-sec{margin:14px 0 6px;font-size:11px}
-.drow{display:grid;grid-template-columns:22px 74px 138px 104px minmax(0,1fr) 22px;gap:6px;align-items:center;margin-bottom:5px}
+.drow{display:grid;grid-template-columns:22px 70px 132px 112px 150px minmax(0,1fr) 22px;gap:6px;align-items:center;margin-bottom:5px}
 .drow>b{font-size:12.5px;font-weight:500}
 .lk{display:block;width:18px;border-top:3px solid var(--c)}
 .lk.ms{border-top-style:dashed}.lk.sd{border-top-style:dotted}
@@ -387,8 +388,8 @@ tbody tr:hover{background:var(--cell)}
   .pe-meta{flex-wrap:wrap;gap:10px}
   .pe-pop{width:min(380px,calc(100vw - 60px))}
   .drow{grid-template-columns:16px 100px minmax(0,1fr) 22px;row-gap:4px;margin-bottom:10px}
-  .drow>:nth-child(3){grid-column:3;grid-row:1}.drow>:nth-child(6){grid-column:4;grid-row:1}
-  .drow>:nth-child(4){grid-column:2;grid-row:2}.drow>:nth-child(5){grid-column:3/5;grid-row:2}
+  .drow>:nth-child(3){grid-column:3;grid-row:1}.drow>:nth-child(7){grid-column:4;grid-row:1}
+  .drow>:nth-child(4){grid-column:2;grid-row:2}.drow>:nth-child(5){grid-column:3/5;grid-row:2}.drow>:nth-child(6){grid-column:2/5;grid-row:3}
   .addms{margin-left:0}
   dialog.pop{max-width:calc(100% - 20px)}
   .app.wrap{padding-bottom:calc(46px + env(safe-area-inset-bottom))}
@@ -435,7 +436,7 @@ tbody tr:hover{background:var(--cell)}
     </div>
     <div class="page">
       <div class="pane" id="notesPane" hidden><div class="ncal" id="ncal"></div></div>
-      <div class="pane" id="projPane"><div class="bar2"><div class="shw" id="shw"></div><button type="button" class="btn go" id="newp" title="New project" aria-label="New project">+ New</button></div><div id="secs"></div>
+      <div class="pane" id="projPane"><div class="bar2"><div class="shw" id="shw"></div></div><div id="secs"></div>
         <details class="key"><summary>What the marks mean</summary><div class="keyg">
           <div><i class="k-dot"></i><span>4 hours of work; colour is the project, initials the photographer</span></div>
           <div><i class="k-ln"></i><span>Deadline: drag its flag to move it</span></div>
@@ -466,21 +467,21 @@ tbody tr:hover{background:var(--cell)}
   <p class="pe-over" id="pdT">Project</p>
   <div class="pe-head">
     <details class="pe-col" id="colD"><summary title="Colour" aria-label="Project colour"></summary><div class="pe-pop"><div class="pal" id="pal"></div><div class="palv" id="palv"></div></div></details>
-    <input id="fName" class="pe-name" placeholder="Project name" aria-label="Project name" required autocomplete="off">
+    <input id="fName" class="pe-name" aria-label="Project name" readonly tabindex="-1" title="Rename this project in Airtable">
     <select id="fSt" class="pst" aria-label="Status"><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="client">At client</option><option value="delivered">Delivered</option></select>
   </div>
   <div class="pe-meta">
-    <label>Photographer <input id="fIni" maxlength="3" required placeholder="RM" autocomplete="off"></label>
+    <label>Photographer <input id="fIni" readonly tabindex="-1" title="Set the photographer in Airtable"></label>
     <label>Hours <input id="fHrs" type="number" min="4" step="4" required></label><small>4 hours per circle</small>
   </div>
   <span class="pe-sec">Dates</span>
-  <div class="drow"><i class="lk sd"></i><b>Start</b><input id="fSd" type="date" aria-label="Start date"><select id="fSdAt" aria-label="Start time"><option value="eod">End of day</option><option value="mid">Midday</option></select><input id="fSdN" placeholder="Note" aria-label="Start note"><button type="button" class="rmx" id="fSdX" title="Clear start date" aria-label="Clear start date">×</button></div>
+  <div class="drow"><i class="lk sd"></i><b>Start</b><input id="fSd" type="date" aria-label="Start date"><select id="fSdAt" aria-label="Start time"><option value="eod">End of day</option><option value="mid">Midday</option></select><select class="dlb" id="fSdL" aria-label="Start label"></select><input id="fSdN" placeholder="Note" aria-label="Start note"><button type="button" class="rmx" id="fSdX" title="Clear start date" aria-label="Clear start date">×</button></div>
   <div id="msRows"></div>
   <button type="button" class="addms" id="fMsAdd">+ Add milestone</button>
-  <div class="drow"><i class="lk dl"></i><b>Deadline</b><input id="fDl" type="date" required aria-label="Deadline"><select id="fDlAt" aria-label="Deadline time"><option value="eod">End of day</option><option value="mid">Midday</option></select><input id="fDlN" placeholder="Note" aria-label="Deadline note"><span></span></div>
+  <div class="drow"><i class="lk dl"></i><b>Deadline</b><input id="fDl" type="date" required aria-label="Deadline"><select id="fDlAt" aria-label="Deadline time"><option value="eod">End of day</option><option value="mid">Midday</option></select><select class="dlb" id="fDlL" aria-label="Deadline label"></select><input id="fDlN" placeholder="Note" aria-label="Deadline note"><span></span></div>
   <label class="pe-sec" for="fNote">Project note</label>
   <textarea id="fNote" rows="2" placeholder="Anything worth remembering about this project"></textarea>
-  <div class="acts"><button type="button" class="btn del" id="pDel">Delete</button><button type="button" class="btn" id="pCan">Cancel</button><button class="btn pri" id="pSave">Save</button></div>
+  <div class="acts"><button type="button" class="btn del" id="pDel" hidden>Delete</button><button type="button" class="btn" id="pCan">Cancel</button><button class="btn pri" id="pSave">Save</button></div>
 </form></dialog>
 
 <dialog id="nld" class="small"><form method="dialog">
@@ -707,8 +708,8 @@ document.addEventListener('pointerup',()=>{if(!bd)return;const o=bd;bd=null;docu
   if(o.mode==='top'){[p.dl,p.dlAt]=hkS(Math.max(o.s+1,o.d+dl))}
   else if(o.mode==='bot'){[p.sd,p.sdAt]=hkS(Math.min(o.d-1,o.s+dl))}
   else{[p.dl,p.dlAt]=hkS(o.d+dl);if(!o.est)[p.sd,p.sdAt]=hkS(o.s+dl);
-    const ms=[],mat={},mn={};for(const m of p.ms||[]){const[nd,na]=hkS(hk(m,(p.msAt||{})[m]||'eod')+dl);ms.push(nd);mat[nd]=na;if((p.msNote||{})[m]!=null)mn[nd]=p.msNote[m]}
-    p.ms=ms.sort();p.msAt=mat;p.msNote=mn}
+    const ms=[],mat={},mn={},ml={};for(const m of p.ms||[]){const[nd,na]=hkS(hk(m,(p.msAt||{})[m]||'eod')+dl);ms.push(nd);mat[nd]=na;if((p.msNote||{})[m]!=null)mn[nd]=p.msNote[m];if((p.msLabel||{})[m]!=null)ml[nd]=p.msLabel[m]}
+    p.ms=ms.sort();p.msAt=mat;p.msNote=mn;p.msLabel=ml}
   saveP(p);render()});
 document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);return}
   const m=e.target.closest('.mdia');if(m)openFlagNote(m.dataset.hp,'ms',m.dataset.from)});
@@ -800,22 +801,24 @@ $('pal').innerHTML=PAL.map(([h,n])=>`<label data-tip="${n} · #${h}"><input type
 const palv=()=>{const r=document.querySelector('#pal input:checked'),x=r&&PAL.find(q=>q[0]===r.value);$('palv').textContent=x?`Selected: ${x[1]} · #${x[0]}`:''};
 const setPeCol=()=>{const r=document.querySelector('#pal input:checked');$('pf').style.setProperty('--c','#'+hex(r&&r.value))};
 $('pal').addEventListener('change',()=>{palv();setPeCol();$('colD').open=false});
+let LBL=['Shoot date','Edit In','Photographer round','Round 1','Round 2','Round 3','Round 4','Cover or prio due date','Client feedback','Due Date','Other'];
+const LBO=v=>`<option value="">No label</option>`+[...LBL,...(v&&!LBL.includes(v)?[v]:[])].map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 const ATO=v=>`<option value="eod"${v==='eod'?' selected':''}>End of day</option><option value="mid"${v==='mid'?' selected':''}>Midday</option>`;
-function readMs(){return [...$('msRows').children].map(r=>({d:r.querySelector('.mD').value,at:r.querySelector('.mA').value,n:r.querySelector('.mN').value}))}
-function msRowsRender(){$('msRows').innerHTML=msList.map((m,i)=>`<div class="drow"><i class="lk ms"></i><b>Milestone</b><input class="mD" type="date" value="${esc(m.d)}" aria-label="Milestone date"><select class="mA" aria-label="Milestone time">${ATO(m.at||'eod')}</select><input class="mN" value="${esc(m.n||'')}" placeholder="Note" aria-label="Milestone note"><button type="button" class="rmx" data-rmms="${i}" title="Remove this milestone" aria-label="Remove this milestone">×</button></div>`).join('')}
+function readMs(){return [...$('msRows').children].map(r=>({d:r.querySelector('.mD').value,at:r.querySelector('.mA').value,l:r.querySelector('.dlb').value,n:r.querySelector('.mN').value}))}
+function msRowsRender(){$('msRows').innerHTML=msList.map((m,i)=>`<div class="drow"><i class="lk ms"></i><b>Milestone</b><input class="mD" type="date" value="${esc(m.d)}" aria-label="Milestone date"><select class="mA" aria-label="Milestone time">${ATO(m.at||'eod')}</select><select class="dlb" aria-label="Milestone label">${LBO(m.l||'')}</select><input class="mN" value="${esc(m.n||'')}" placeholder="Note" aria-label="Milestone note"><button type="button" class="rmx" data-rmms="${i}" title="Remove this milestone" aria-label="Remove this milestone">×</button></div>`).join('')}
 $('msRows').onclick=e=>{const b=e.target.closest('[data-rmms]');if(b){msList=readMs();msList.splice(+b.dataset.rmms,1);msRowsRender()}};
-$('fMsAdd').onclick=()=>{msList=readMs();msList.push({d:'',at:'eod',n:''});msRowsRender();const L=$('msRows').querySelectorAll('.mD');L[L.length-1].focus()};
-$('fSdX').onclick=()=>{$('fSd').value='';$('fSdN').value='';$('fSdAt').value='mid'};
+$('fMsAdd').onclick=()=>{msList=readMs();msList.push({d:'',at:'eod',l:'',n:''});msRowsRender();const L=$('msRows').querySelectorAll('.mD');L[L.length-1].focus()};
+$('fSdX').onclick=()=>{$('fSd').value='';$('fSdN').value='';$('fSdAt').value='mid';$('fSdL').innerHTML=LBO('')};
 function openProject(id){
   editId=id;const p=id?P[id]:{name:'',ini:'',col:'b9adf9',dl:add(today,7),ms:[],status:'upcoming',c:[{},{},{},{}]};
   $('pdT').textContent=id?'Edit project':'New project';$('fName').value=p.name;$('fIni').value=p.ini;$('fHrs').value=p.c.length*4;$('fSt').value=stOf(p);
-  $('fSd').value=p.sd||'';$('fSdAt').value=p.sdAt||'mid';$('fSdN').value=p.sdNote||'';
+  $('fSd').value=p.sd||'';$('fSdAt').value=p.sdAt||'mid';$('fSdN').value=p.sdNote||'';$('fSdL').innerHTML=LBO(p.sdLabel||'');$('fDlL').innerHTML=LBO(p.dlLabel||'');
   $('fDl').value=p.dl;$('fDlAt').value=p.dlAt||'eod';$('fDlN').value=p.dlNote||'';$('fNote').value=p.note||'';
-  msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',n:(p.msNote||{})[d]||''}));msRowsRender();
+  msList=(p.ms||[]).map(d=>({d,at:(p.msAt||{})[d]||'eod',l:(p.msLabel||{})[d]||'',n:(p.msNote||{})[d]||''}));msRowsRender();
   const r=document.querySelector(`#pal input[value="${hex(p.col)}"]`)||document.querySelector('#pal input');r.checked=true;palv();setPeCol();$('colD').open=false;
-  $('pDel').hidden=!id;$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
+  $('pDel').hidden=true;$('pDel').textContent='Delete';$('pd').showModal();if(!id)$('fName').focus();
 }
-$('newp').onclick=()=>openProject(null);
+
 // Size on this computer only (each person's screen differs, e.g. inside the Airtable extension).
 let Z=1;try{Z=Math.min(1.6,Math.max(.6,+localStorage.getItem('tttzoom')||1))}catch(e){}
 function setZoom(z){Z=Math.round(Math.min(1.6,Math.max(.6,z))*10)/10;try{localStorage.setItem('tttzoom',Z)}catch(e){}
@@ -834,7 +837,8 @@ document.addEventListener('pointerup',()=>{if(!fd)return;const f=fd;fd=null;docu
   if(f.kind==='dl'){if(p.dl===d&&(p.dlAt||'eod')===at){undo.pop();return}p.dl=d;p.dlAt=at}
   else if(f.kind==='sd'){if(p.sd===d&&(p.sdAt||'mid')===at){undo.pop();return}p.sd=d;p.sdAt=at}
   else{const ms=(p.ms||[]).filter(x=>x!==f.from&&x!==d),mat={...(p.msAt||{})};delete mat[f.from];ms.push(d);ms.sort();mat[d]=at;p.ms=ms;p.msAt=mat;
-    const mn={...(p.msNote||{})};if(f.from!==d&&mn[f.from]!=null){mn[d]=mn[f.from];delete mn[f.from]}p.msNote=mn}
+    const mn={...(p.msNote||{})};if(f.from!==d&&mn[f.from]!=null){mn[d]=mn[f.from];delete mn[f.from]}p.msNote=mn;
+    const ml={...(p.msLabel||{})};if(f.from!==d&&ml[f.from]!=null){ml[d]=ml[f.from];delete ml[f.from]}p.msLabel=ml}
   saveP(p);render()});
 let fnKey=null;
 function openFlagNote(pid,kind,d){const p=P[pid];if(!p)return;fnKey={pid,kind,d};const v=noteOf(p,kind,d);
@@ -857,12 +861,12 @@ $('pf').onsubmit=e=>{
   e.preventDefault();
   const id=editId||('p'+Date.now().toString(36));if(editId)push('p',id);else push('p',id);
   const p=editId?P[id]:{id,c:[]};const isNew=!editId;
-  p.name=$('fName').value.trim();p.ini=$('fIni').value.trim().toUpperCase();p.dl=$('fDl').value;p.dlAt=$('fDlAt').value;p.status=$('fSt').value;
+  p.dl=$('fDl').value;p.dlAt=$('fDlAt').value;p.status=$('fSt').value;
   const ms={};for(const m of readMs())if(m.d)ms[m.d]=m;const md=Object.keys(ms).sort();
-  p.ms=md;p.msAt=Object.fromEntries(md.map(d=>[d,ms[d].at]));p.msNote=Object.fromEntries(md.filter(d=>ms[d].n.trim()).map(d=>[d,ms[d].n.trim()]));
+  p.ms=md;p.msAt=Object.fromEntries(md.map(d=>[d,ms[d].at]));p.msNote=Object.fromEntries(md.filter(d=>ms[d].n.trim()).map(d=>[d,ms[d].n.trim()]));p.msLabel=Object.fromEntries(md.filter(d=>ms[d].l).map(d=>[d,ms[d].l]));
   const opt=(k,v)=>{if(v)p[k]=v;else delete p[k]};
-  opt('sd',$('fSd').value);if(p.sd){p.sdAt=$('fSdAt').value;opt('sdNote',$('fSdN').value.trim())}else{delete p.sdAt;delete p.sdNote}
-  opt('dlNote',$('fDlN').value.trim());opt('note',$('fNote').value.trim());
+  opt('sd',$('fSd').value);if(p.sd){p.sdAt=$('fSdAt').value;opt('sdNote',$('fSdN').value.trim());opt('sdLabel',$('fSdL').value)}else{delete p.sdAt;delete p.sdNote;delete p.sdLabel}
+  opt('dlNote',$('fDlN').value.trim());opt('dlLabel',$('fDlL').value);opt('note',$('fNote').value.trim());
   p.col=(document.querySelector('#pal input:checked')||{}).value||'c4c6cb';
   const want=Math.max(1,Math.ceil((+$('fHrs').value||4)/4));
   while(p.c.length<want)p.c.push({at:null,done:false});
