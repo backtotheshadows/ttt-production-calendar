@@ -171,7 +171,13 @@ async function reconcile(rec, dates, opt) {
     if (b && firstLink && C.firstLinkDates === 'merge') for (const y of b.dates) {
       // First link: keep every Airtable date and add the Board's dates that Airtable doesn't have.
       if (a.dates.some(x => x.d === y.d && (x.k === y.k || y.k === 'ms'))) continue;
-      if (y.k !== 'ms' && a.dates.some(x => x.k === y.k)) { opt.conflicts && opt.conflicts.push(`${a.name}: Board ${KIND_OUT[y.k].toLowerCase()} ${y.d} replaced by Airtable's`); continue; }
+      const ax = y.k !== 'ms' && a.dates.find(x => x.k === y.k && !x.hidden);
+      if (ax) {
+        if (C.firstLinkEnds === 'board') {                                                  // Board's start/deadline update Airtable's row
+          const nb = {...y, l: y.l || ax.l, n: y.n || ax.n, rec: ax.rec}; updates.push(nb); v.dates = v.dates.map(x => x.rec === ax.rec ? nb : x);
+        } else opt.conflicts && opt.conflicts.push(`${a.name}: Board ${KIND_OUT[y.k].toLowerCase()} ${y.d} replaced by Airtable's`);
+        continue;
+      }
       creates.push({...y, rec: null});
     }
   }
